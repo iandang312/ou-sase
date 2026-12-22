@@ -4,29 +4,26 @@ import { JoinCta } from "@/components/home/JoinCta";
 import { StatRow } from "@/components/home/StatRow";
 import { TabletopSection } from "@/components/home/TabletopSection";
 import { YearTimeline } from "@/components/home/YearTimeline";
-import { listEventPhotos } from "@/lib/firestore";
+import { getSite, listEventPhotos } from "@/lib/api";
 
 /**
- * Re-render from Firestore at most once a minute.
- *
- * Without this Next prerenders this page at BUILD time and bakes the data in,
- * so anything an exec changes in /admin would never appear on the live site
- * until someone redeployed. 60s keeps Firestore reads bounded while making
- * admin edits show up on their own.
+ * Re-render from the API at most once a minute so admin edits show up
+ * without a redeploy. Fetches fall back to the seeded copy when the API
+ * is unreachable (including during `next build`).
  */
 export const revalidate = 60;
 
 export default async function Home() {
-  const photos = await listEventPhotos();
+  const [photos, site] = await Promise.all([listEventPhotos(), getSite()]);
 
   return (
     <>
       <Hero />
       <TabletopSection photos={photos} />
       <FeatureCards />
-      <StatRow />
-      <YearTimeline />
-      <JoinCta />
+      <StatRow stats={site.stats} />
+      <YearTimeline items={site.timeline} />
+      <JoinCta joinFormUrl={site.joinFormUrl} />
     </>
   );
 }

@@ -1,14 +1,13 @@
 /**
- * Pre-save checks for the admin forms. The forms save from a button click
- * (there is no <form>, so native `required` never runs), so these are the
- * only thing standing between an empty draft and a blank Firestore document.
+ * Pre-save checks for profile and sponsor forms. The forms save from a button
+ * click (there is no <form>, so native `required` never runs).
  *
  * Each returns a user-facing message, or null when the draft is valid.
+ * Photo and resume are required. Profiles have no bio or skills fields.
  */
 import { safeHttpUrl } from "./safeUrl";
-import type { Member, Sponsor } from "./types";
+import type { MemberDraft, Sponsor } from "./types";
 
-type MemberDraft = Omit<Member, "id" | "createdAt" | "updatedAt">;
 type SponsorDraft = Omit<Sponsor, "id">;
 
 export const MIN_YEAR = 1990;
@@ -24,7 +23,7 @@ function isPlausibleYear(value: unknown, maxAhead = MAX_YEAR_AHEAD): value is nu
 }
 
 /** True when a free-text URL is empty (allowed) or normalizes to http(s). */
-function urlOk(raw?: string): boolean {
+function urlOk(raw?: string | null): boolean {
   return !raw?.trim() || safeHttpUrl(raw) !== undefined;
 }
 
@@ -35,12 +34,14 @@ export function validateMemberDraft(draft: MemberDraft): string | null {
     ["email", draft.email],
     ["major", draft.major],
   ]
-    .filter(([, v]) => !v?.trim())
+    .filter(([, v]) => !String(v ?? "").trim())
     .map(([label]) => label);
   if (missing.length) return `Fill in all required fields (missing: ${missing.join(", ")}).`;
   if (!isPlausibleYear(draft.gradYear)) {
     return `Grad year must be a valid year (${MIN_YEAR}–${new Date().getFullYear() + MAX_YEAR_AHEAD}).`;
   }
+  if (!safeHttpUrl(draft.photoUrl)) return "A profile photo URL (https) is required.";
+  if (!safeHttpUrl(draft.resumeUrl)) return "A resume URL (https) is required.";
   const badUrl = (
     [
       ["LinkedIn", draft.linkedinUrl],
@@ -54,10 +55,11 @@ export function validateMemberDraft(draft: MemberDraft): string | null {
 
 export function validateSponsorDraft(draft: SponsorDraft): string | null {
   if (!draft.name?.trim()) return "Sponsor name is required.";
-  if (draft.since !== undefined && !isPlausibleYear(draft.since, 0)) {
+  if (draft.since !== undefined && draft.since !== null && !isPlausibleYear(draft.since, 0)) {
     return `"Partner since" must be a valid year, or left blank.`;
   }
   if (!Number.isFinite(draft.order)) return "Order must be a number.";
   if (!urlOk(draft.websiteUrl)) return "Website URL must be a valid http(s) link.";
+  if (draft.logoUrl && !safeHttpUrl(draft.logoUrl)) return "Logo URL must be a valid http(s) link.";
   return null;
 }

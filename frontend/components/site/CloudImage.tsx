@@ -1,20 +1,13 @@
-import { CldImage } from "next-cloudinary";
-
-export const isCloudinaryConfigured = Boolean(
-  process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-);
-
 /**
- * Cloudinary image with a graceful unconfigured state.
+ * Public image with a placeholder when there is no URL yet.
  *
- * Tonight there are no uploaded photos yet, and a half-built site that
- * white-screens on a missing cloud name is useless for reviewing layout.
- * So when Cloudinary isn't configured (or a record has no public_id) we
- * render a neutral placeholder tile at the same dimensions — the layout is
- * identical, only the pixels are missing.
+ * Photos live on Cloudflare R2 (or any public https URL). The host is not
+ * known at build time, so this uses a plain img rather than next/image's
+ * remote allow-list. An empty URL keeps the same tile size so layout does
+ * not jump while content is still being uploaded.
  */
 export function CloudImage({
-  publicId,
+  src,
   alt,
   width,
   height,
@@ -22,7 +15,7 @@ export function CloudImage({
   sizes,
   priority,
 }: {
-  publicId?: string;
+  src?: string | null;
   alt: string;
   width: number;
   height: number;
@@ -30,7 +23,7 @@ export function CloudImage({
   sizes?: string;
   priority?: boolean;
 }) {
-  if (!publicId || !isCloudinaryConfigured) {
+  if (!src) {
     return (
       <div
         role="img"
@@ -55,16 +48,17 @@ export function CloudImage({
   }
 
   return (
-    <CldImage
-      src={publicId}
+    // R2 (and pasted) URLs are arbitrary public hosts, so next/image's
+    // remotePatterns cannot be enumerated here.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
       alt={alt}
       width={width}
       height={height}
       sizes={sizes}
-      priority={priority}
-      crop="fill"
-      gravity="auto"
       className={className}
+      fetchPriority={priority ? "high" : undefined}
     />
   );
 }

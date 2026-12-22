@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
+import { getSite } from "@/lib/api";
 import { AuthProvider } from "@/lib/useAuth";
 import "./globals.css";
 
@@ -38,7 +39,8 @@ export const metadata: Metadata = {
     "The University of Oklahoma chapter of the Society of Asian Scientists and Engineers. Professional development, community, and a pipeline of engineering talent.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const site = await getSite();
   return (
     <html
       lang="en"
@@ -67,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" className="flex-1">
             {children}
           </main>
-          <Footer />
+          <Footer socials={site.socials} />
         </AuthProvider>
       </body>
     </html>

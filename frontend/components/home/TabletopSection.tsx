@@ -5,7 +5,7 @@ import type { EventPhoto } from "@/lib/types";
 
 /**
  * The emotional centre of the page. Falls back to PLACEHOLDER_PHOTOS when
- * Firestore has no eventPhotos yet, but ONLY in development — on the live
+ * the API has no event photos yet, but ONLY in development — on the live
  * site an empty gallery hides the whole band rather than showing a spread of
  * blank photo frames captioned with events that may not have happened.
  */

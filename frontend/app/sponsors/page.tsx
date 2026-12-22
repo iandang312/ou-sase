@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { CloudImage } from "@/components/site/CloudImage";
 import { SquiggleRails } from "@/components/site/SquiggleRails";
 import { Reveal, RevealGroup } from "@/components/ui/Reveal";
-import { listSponsors } from "@/lib/firestore";
+import { getSite, listSponsors } from "@/lib/api";
 import { safeHttpUrl } from "@/lib/safeUrl";
 import { SPONSOR_TIERS, type Sponsor, type SponsorTier } from "@/lib/types";
 import { SAMPLE_SPONSORS } from "@/components/sponsors/sampleSponsors";
@@ -15,11 +15,11 @@ import { SupportFundsScene } from "@/components/sponsors/SupportFundsScene";
 import { PartnerProcessScene } from "@/components/sponsors/PartnerProcessScene";
 
 /**
- * Re-render from Firestore at most once a minute.
+ * Re-render from the API at most once a minute.
  *
  * Without this Next prerenders this page at BUILD time and bakes the data in,
- * so anything an exec changes in /admin would never appear on the live site
- * until someone redeployed. 60s keeps Firestore reads bounded while making
+ * so anything an officer changes in /admin would never appear on the live site
+ * until someone redeployed. 60s keeps API reads bounded while making
  * admin edits show up on their own.
  */
 export const revalidate = 60;
@@ -29,8 +29,6 @@ export const metadata: Metadata = {
   description:
     "Partner with the OU SASE chapter: sponsor events, recruit engineering talent, and put your brand in front of Oklahoma's Asian American and Pacific Islander STEM community.",
 };
-
-const SPONSOR_EMAIL = "sase@ou.edu";
 
 function sortSponsors(sponsors: Sponsor[]): Sponsor[] {
   return [...sponsors].sort((a, b) => {
@@ -88,7 +86,8 @@ const TIER_GRID_COLS: Record<SponsorTier, string> = {
 };
 
 export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
-  const liveSponsors = await listSponsors(true);
+  const [liveSponsors, site] = await Promise.all([listSponsors(true), getSite()]);
+  const sponsorEmail = site.contactEmail;
   // Sample sponsors are invented company names. They are a build-time
   // convenience only — never show them on the live site.
   const usingSampleData = liveSponsors.length === 0 && SHOW_PLACEHOLDER_DATA;
@@ -120,7 +119,7 @@ export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
             </p>
             <div className="flex flex-wrap gap-4">
               <ButtonLink
-                href={`mailto:${SPONSOR_EMAIL}?subject=OU%20SASE%20Sponsorship`}
+                href={`mailto:${sponsorEmail}?subject=OU%20SASE%20Sponsorship`}
                 variant="primary"
                 size="lg"
               >
@@ -150,7 +149,7 @@ export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
           {usingSampleData ? (
             <p className="mt-6 rounded-md border border-hairline bg-surface-soft px-4 py-3 text-caption text-muted">
               Sample data shown below — no sponsors are configured in
-              Firestore yet. These are placeholder names, not real
+              the database yet. These are placeholder names, not real
               sponsors.
             </p>
           ) : null}
@@ -187,7 +186,7 @@ export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
                             className={`flex h-full flex-col items-center gap-4 text-center transition-transform duration-base ease-standard hover:-translate-y-1 focus-within:-translate-y-1 ${TIER_CARD_BG[tier]}`}
                           >
                             <CloudImage
-                              publicId={sponsor.logoPublicId}
+                              src={sponsor.logoUrl}
                               alt={`${sponsor.name} logo`}
                               width={logoSize.width}
                               height={logoSize.height}
@@ -233,7 +232,7 @@ export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
         </Container>
       </Section>
 
-      <SupportFundsScene sponsorEmail={SPONSOR_EMAIL} />
+      <SupportFundsScene sponsorEmail={sponsorEmail} />
 
       {/* 3. Why sponsor us — value props */}
       <Section tone="soft" className="min-h-svh flex flex-col justify-center">
@@ -386,7 +385,7 @@ export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
         </Container>
       </Section>
 
-      <PartnerProcessScene sponsorEmail={SPONSOR_EMAIL} />
+      <PartnerProcessScene sponsorEmail={sponsorEmail} />
 
       {/* 5. Dark CTA band */}
       <Section tone="dark" className="relative min-h-svh flex flex-col justify-center overflow-hidden">
@@ -402,11 +401,11 @@ export default async function SponsorsPage(_props: PageProps<"/sponsors">) {
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <ButtonLink
-                href={`mailto:${SPONSOR_EMAIL}?subject=OU%20SASE%20Sponsorship`}
+                href={`mailto:${sponsorEmail}?subject=OU%20SASE%20Sponsorship`}
                 variant="primary"
                 size="lg"
               >
-                Email sase@ou.edu
+                Email {sponsorEmail}
               </ButtonLink>
               <Button variant="outlineOnDark" size="lg" disabled>
                 Download sponsor packet (coming soon)

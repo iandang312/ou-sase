@@ -35,7 +35,7 @@ describe("safeHttpUrl", () => {
   });
 });
 
-type MemberDraft = Omit<Member, "id" | "createdAt" | "updatedAt">;
+type MemberDraft = Omit<Member, "id" | "userId" | "createdAt" | "updatedAt">;
 type SponsorDraft = Omit<Sponsor, "id">;
 
 function member(overrides: Partial<MemberDraft> = {}): MemberDraft {
@@ -46,7 +46,8 @@ function member(overrides: Partial<MemberDraft> = {}): MemberDraft {
     major: "Computer Science",
     gradYear: new Date().getFullYear() + 1,
     classification: "Junior",
-    skills: [],
+    photoUrl: "https://cdn.example.com/photo.jpg",
+    resumeUrl: "https://cdn.example.com/resume.pdf",
     visibleToRecruiters: false,
     seeking: [],
     ...overrides,
@@ -74,6 +75,12 @@ describe("validateMemberDraft", () => {
     expect(validateMemberDraft(member({ gradYear: Number.NaN }))).toMatch(/Grad year/);
     expect(validateMemberDraft(member({ gradYear: 2026.5 }))).toMatch(/Grad year/);
     expect(validateMemberDraft(member({ gradYear: 9999 }))).toMatch(/Grad year/);
+  });
+
+  it("requires a public photo and resume", () => {
+    expect(validateMemberDraft(member({ photoUrl: "" }))).toMatch(/photo/i);
+    expect(validateMemberDraft(member({ resumeUrl: "" }))).toMatch(/resume/i);
+    expect(validateMemberDraft(member({ photoUrl: "javascript:alert(1)" }))).toMatch(/photo/i);
   });
 
   it("allows empty links but rejects non-http ones", () => {

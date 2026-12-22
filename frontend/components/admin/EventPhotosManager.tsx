@@ -5,10 +5,10 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import { CloudinaryUploadField } from "@/components/admin/CloudinaryUploadField";
+import { R2UploadField } from "@/components/admin/R2UploadField";
 import { SaveStatus } from "@/components/admin/SaveStatus";
-import { deleteEventPhoto, listEventPhotos, upsertEventPhoto } from "@/lib/firestore";
-import type { EventPhoto } from "@/lib/types";
+import { deleteEventPhoto, listEventPhotosLive, listEvents, upsertEventPhoto } from "@/lib/api";
+import type { ChapterEvent, EventPhoto } from "@/lib/types";
 
 const inputClass = "border-hairline rounded-md border px-3 py-2 text-body-md bg-canvas";
 
@@ -16,7 +16,8 @@ type PhotoDraft = Omit<EventPhoto, "id">;
 
 function emptyDraft(): PhotoDraft {
   return {
-    photoPublicId: "",
+    photoUrl: "",
+    eventId: "",
     alt: "",
     caption: "",
     eventName: "",
@@ -30,6 +31,7 @@ function emptyDraft(): PhotoDraft {
 
 export function EventPhotosManager() {
   const [photos, setPhotos] = useState<EventPhoto[] | null>(null);
+  const [events, setEvents] = useState<ChapterEvent[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<PhotoDraft>(emptyDraft());
@@ -38,7 +40,9 @@ export function EventPhotosManager() {
 
   async function refresh() {
     try {
-      setPhotos(await listEventPhotos());
+      const [rows, chapterEvents] = await Promise.all([listEventPhotosLive(), listEvents()]);
+      setPhotos(rows);
+      setEvents(chapterEvents);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Failed to load event photos.");
     }
@@ -50,8 +54,11 @@ export function EventPhotosManager() {
     let cancelled = false;
     void (async () => {
       try {
-        const rows = await listEventPhotos();
-        if (!cancelled) setPhotos(rows);
+        const [rows, chapterEvents] = await Promise.all([listEventPhotosLive(), listEvents()]);
+        if (!cancelled) {
+          setPhotos(rows);
+          setEvents(chapterEvents);
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(
@@ -75,15 +82,25 @@ export function EventPhotosManager() {
   }
 
   function startEdit(photo: EventPhoto) {
-    const { id: _id, ...rest } = photo;
-    setDraft(rest);
+    setDraft({
+      photoUrl: photo.photoUrl,
+      alt: photo.alt,
+      caption: photo.caption ?? "",
+      eventName: photo.eventName ?? "",
+      eventId: photo.eventId ?? "",
+      date: photo.date ?? "",
+      rotation: photo.rotation,
+      scale: photo.scale,
+      featured: photo.featured,
+      order: photo.order,
+    });
     setSaveState("idle");
     setSaveError(null);
     setEditingId(photo.id);
   }
 
   async function handleSave() {
-    if (!draft.photoPublicId) {
+    if (!draft.photoUrl) {
       setSaveState("error");
       setSaveError("A photo is required.");
       return;
@@ -144,11 +161,12 @@ export function EventPhotosManager() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="md:col-span-2">
-              <CloudinaryUploadField
+              <R2UploadField
                 folder="events"
                 label="Photo (required)"
-                value={draft.photoPublicId}
-                onChange={(id) => setDraft({ ...draft, photoPublicId: id ?? "" })}
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                value={draft.photoUrl}
+                onChange={(url) => setDraft({ ...draft, photoUrl: url ?? "" })}
               />
             </div>
             <label className="flex flex-col gap-1 md:col-span-2">
@@ -158,6 +176,21 @@ export function EventPhotosManager() {
                 value={draft.alt}
                 onChange={(e) => setDraft({ ...draft, alt: e.target.value })}
               />
+            </label>
+            <label className="flex flex-col gap-1 md:col-span-2">
+              <span className="text-caption-strong text-ink">Linked event</span>
+              <select
+                className={inputClass}
+                value={draft.eventId ?? ""}
+                onChange={(e) => setDraft({ ...draft, eventId: e.target.value })}
+              >
+                <option value="">None</option>
+                {events.map((event) => (
+                  <option key={event.id} value={event.id}>
+                    {event.title}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-caption-strong text-ink">Event name</span>

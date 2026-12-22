@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Layout";
+import { DEFAULT_SITE } from "@/lib/siteDefaults";
+import type { SocialLink } from "@/lib/types";
 import { NAV_LINKS } from "./nav-links";
 
-const SOCIALS = [
-  { href: "https://www.instagram.com/", label: "Instagram" },
-  { href: "https://www.linkedin.com/", label: "LinkedIn" },
-  { href: "https://discord.com/", label: "Discord" },
-];
-
-export function Footer() {
+export function Footer({ socials = DEFAULT_SITE.socials }: { socials?: SocialLink[] }) {
+  const links = socials.length > 0 ? socials : DEFAULT_SITE.socials;
   return (
     <footer className="border-hairline bg-canvas mt-auto border-t">
       <Container className="py-12 md:py-16">
@@ -45,7 +42,7 @@ export function Footer() {
                     href="/login"
                     className="text-body-sm text-body hover:text-ink transition-colors"
                   >
-                    Exec login
+                    Log in
                   </Link>
                 </li>
               </ul>
@@ -56,7 +53,7 @@ export function Footer() {
                 Connect
               </p>
               <ul className="mt-4 flex flex-col gap-3">
-                {SOCIALS.map((s) => (
+                {links.map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}

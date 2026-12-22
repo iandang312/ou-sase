@@ -9,7 +9,7 @@ const STEPS = [
     tone: "brand" as const,
     kicker: "1. Browse & filter",
     title: "Search the roster above by major, class, or what they want.",
-    body: "Every card only shows what that member chose to publish — grad year, skills, links, and whether they're open to an internship, co-op, full-time role, or research.",
+    body: "Every card only shows what that member chose to publish — grad year, major, links, and whether they're open to an internship, co-op, full-time role, or research.",
   },
   {
     tone: "mint" as const,
@@ -40,7 +40,7 @@ function Stage({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function HowRecruitingWorksScene() {
+export function HowRecruitingWorksScene({ contactEmail = "sase@ou.edu" }: { contactEmail?: string }) {
   return (
     <ScrollScene
       length={3}
@@ -70,7 +70,7 @@ export function HowRecruitingWorksScene() {
               <p className="mt-4 max-w-[60ch] text-body-md text-on-dark-soft">{step.body}</p>
               {i === STEPS.length - 1 ? (
                 <div className="mt-6 flex flex-wrap gap-4">
-                  <ButtonLink href="mailto:sase@ou.edu" variant="primary">
+                  <ButtonLink href={`mailto:${contactEmail}`} variant="primary">
                     Contact the chapter
                   </ButtonLink>
                   <ButtonLink href="/sponsors" variant="outlineOnDark">

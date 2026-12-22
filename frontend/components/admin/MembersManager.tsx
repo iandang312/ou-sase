@@ -5,17 +5,12 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import { CloudinaryUploadField } from "@/components/admin/CloudinaryUploadField";
+import { R2UploadField } from "@/components/admin/R2UploadField";
 import { SaveStatus } from "@/components/admin/SaveStatus";
-import {
-  createMember,
-  deleteMember,
-  listAllMembers,
-  updateMember,
-} from "@/lib/firestore";
+import { deleteMember, listAllMembers, updateMember } from "@/lib/api";
 import { safeHttpUrl } from "@/lib/safeUrl";
 import { validateMemberDraft } from "@/lib/validation";
-import type { Classification, Member } from "@/lib/types";
+import type { Classification, Member, MemberDraft } from "@/lib/types";
 
 const CLASSIFICATIONS: Classification[] = [
   "Freshman",
@@ -27,8 +22,6 @@ const CLASSIFICATIONS: Classification[] = [
 ];
 
 const SEEKING_OPTIONS = ["Internship", "Co-op", "Full-time", "Research"] as const;
-
-type MemberDraft = Omit<Member, "id" | "createdAt" | "updatedAt">;
 
 const inputClass =
   "border-hairline rounded-md border px-3 py-2 text-body-md bg-canvas focus:outline-2 focus:outline-brand-ink";
@@ -50,13 +43,11 @@ function emptyDraft(): MemberDraft {
     major: "",
     gradYear: new Date().getFullYear() + 1,
     classification: "Freshman",
-    photoPublicId: undefined,
-    resumePublicId: undefined,
+    photoUrl: "",
+    resumeUrl: "",
     linkedinUrl: "",
     githubUrl: "",
     portfolioUrl: "",
-    skills: [],
-    bio: "",
     visibleToRecruiters: false,
     seeking: [],
   };
@@ -89,7 +80,6 @@ export function MembersManager() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<MemberDraft>(emptyDraft());
-  const [skillsText, setSkillsText] = useState("");
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -131,19 +121,22 @@ export function MembersManager() {
     });
   }
 
-  function startNew() {
-    setDraft(emptyDraft());
-    setSkillsText("");
-    setSaveState("idle");
-    setSaveError(null);
-    setEditingId("new");
-    scrollToForm();
-  }
-
   function startEdit(member: Member) {
-    const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = member;
-    setDraft(rest);
-    setSkillsText(member.skills.join(", "));
+    setDraft({
+      firstName: member.firstName,
+      lastName: member.lastName,
+      email: member.email,
+      major: member.major,
+      gradYear: member.gradYear,
+      classification: member.classification,
+      photoUrl: member.photoUrl ?? "",
+      resumeUrl: member.resumeUrl ?? "",
+      linkedinUrl: member.linkedinUrl ?? "",
+      githubUrl: member.githubUrl ?? "",
+      portfolioUrl: member.portfolioUrl ?? "",
+      visibleToRecruiters: member.visibleToRecruiters,
+      seeking: member.seeking,
+    });
     setSaveState("idle");
     setSaveError(null);
     setEditingId(member.id);
@@ -176,14 +169,10 @@ export function MembersManager() {
         linkedinUrl: safeHttpUrl(draft.linkedinUrl),
         githubUrl: safeHttpUrl(draft.githubUrl),
         portfolioUrl: safeHttpUrl(draft.portfolioUrl),
-        skills: skillsText
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
+        photoUrl: safeHttpUrl(draft.photoUrl) ?? "",
+        resumeUrl: safeHttpUrl(draft.resumeUrl) ?? "",
       };
-      if (editingId === "new") {
-        await createMember(payload);
-      } else if (editingId) {
+      if (editingId && editingId !== "new") {
         await updateMember(editingId, payload);
       }
       setSaveState("saved");
@@ -228,7 +217,11 @@ export function MembersManager() {
             {members ? `${members.length} member${members.length === 1 ? "" : "s"}` : "Loading…"}
           </p>
         </div>
-        {editingId === null ? <Button onClick={startNew}>Add member</Button> : null}
+        {editingId === null ? (
+          <p className="text-body-sm text-muted max-w-[36ch]">
+            Members publish their own profile from My profile. Officers can edit or hide an existing one.
+          </p>
+        ) : null}
       </div>
 
       {loadError ? <p className="text-negative text-body-sm">{loadError}</p> : null}
@@ -237,7 +230,7 @@ export function MembersManager() {
         <Card>
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-title-sm text-ink font-semibold">
-              {editingId === "new" ? "New member" : `Edit ${draft.firstName || "member"}`}
+              {`Edit ${draft.firstName || "member"}`}
             </h3>
             <button
               type="button"
@@ -351,7 +344,10 @@ export function MembersManager() {
               </fieldset>
             </FormSection>
 
-            <FormSection title="Profile (optional)" hint="Shown on the public card when visible.">
+            <FormSection
+              title="Photo, resume, and links"
+              hint="Photo and resume are required. Both stay public so recruiters can open them."
+            >
               <label className="flex flex-col gap-1">
                 <span className="text-caption-strong text-ink">LinkedIn URL</span>
                 <input
@@ -376,41 +372,22 @@ export function MembersManager() {
                   onChange={(e) => setDraft({ ...draft, portfolioUrl: e.target.value })}
                 />
               </label>
-              <label className="flex flex-col gap-1 md:col-span-2">
-                <span className="text-caption-strong text-ink">Skills (comma-separated)</span>
-                <input
-                  className={inputClass}
-                  value={skillsText}
-                  onChange={(e) => setSkillsText(e.target.value)}
-                />
-              </label>
-              <label className="flex flex-col gap-1 md:col-span-2">
-                <span className="text-caption-strong text-ink">
-                  Bio ({(draft.bio ?? "").length}/240)
-                </span>
-                <textarea
-                  className={inputClass}
-                  rows={3}
-                  maxLength={240}
-                  value={draft.bio ?? ""}
-                  onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
-                />
-              </label>
               <div className="md:col-span-2">
-                <CloudinaryUploadField
-                  label="Profile photo"
+                <R2UploadField
+                  label="Profile photo (required)"
                   folder="members"
-                  value={draft.photoPublicId}
-                  onChange={(id) => setDraft({ ...draft, photoPublicId: id })}
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  value={draft.photoUrl}
+                  onChange={(url) => setDraft({ ...draft, photoUrl: url ?? "" })}
                 />
               </div>
               <div className="md:col-span-2">
-                <CloudinaryUploadField
-                  label="Resume (PDF)"
+                <R2UploadField
+                  label="Resume PDF (required)"
                   folder="resumes"
                   accept="application/pdf"
-                  value={draft.resumePublicId}
-                  onChange={(id) => setDraft({ ...draft, resumePublicId: id })}
+                  value={draft.resumeUrl}
+                  onChange={(url) => setDraft({ ...draft, resumeUrl: url ?? "" })}
                 />
               </div>
             </FormSection>

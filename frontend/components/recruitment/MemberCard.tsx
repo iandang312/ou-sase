@@ -6,18 +6,9 @@ import { SEEKING_BADGE_TONE } from "@/components/recruitment/seekingStyles";
 import { safeHttpUrl } from "@/lib/safeUrl";
 import type { Member } from "@/lib/types";
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const MAX_SKILLS = 6;
-
 /** Footer links get a soft pastel-blue pill on hover/focus so they read as targets. */
 const FOOTER_LINK_CLASS =
   "text-brand-ink -mx-2 -my-1 inline-flex items-center gap-1.5 rounded-pill px-2 py-1 font-semibold transition-colors duration-150 hover:bg-pastel-blue-soft focus-visible:bg-pastel-blue-soft";
-
-/** Raw Cloudinary delivery URL for a resume PDF, or null if it can't be built. */
-function resumeUrl(member: Member): string | null {
-  if (!CLOUD_NAME || !member.resumePublicId) return null;
-  return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${member.resumePublicId}.pdf`;
-}
 
 /** Small inline icons so the footer links scan as targets, not just text. */
 function DocumentIcon() {
@@ -41,20 +32,17 @@ function ExternalLinkIcon() {
 /**
  * One recruiter-facing profile card. Rendered as a list item by the caller.
  *
- * Scan order matters: name -> major/year (who they are) -> seeking (why they
- * are here) -> skills (can they do the job) -> bio (context, lowest priority,
- * clamped so it never stretches the card taller than its neighbors).
+ * Scan order: name -> major/year -> seeking -> public links. Photo and resume
+ * are public https URLs. Profiles do not include a bio or a skills list.
  */
 export function MemberCard({ member }: { member: Member }) {
   const fullName = `${member.firstName} ${member.lastName}`;
-  const resume = resumeUrl(member);
-  // Render-time guard (defense in depth — the admin form also normalizes on
+  const resume = safeHttpUrl(member.resumeUrl);
+  // Render-time guard (defense in depth — the form also normalizes on
   // save): relative or non-http(s) values never become an href.
   const linkedin = safeHttpUrl(member.linkedinUrl);
   const github = safeHttpUrl(member.githubUrl);
   const portfolio = safeHttpUrl(member.portfolioUrl);
-  const skills = member.skills.slice(0, MAX_SKILLS);
-  const hiddenSkillCount = member.skills.length - skills.length;
 
   return (
     <Card
@@ -63,7 +51,7 @@ export function MemberCard({ member }: { member: Member }) {
     >
       <div className="flex items-start gap-4">
         <CloudImage
-          publicId={member.photoPublicId}
+          src={member.photoUrl}
           alt={`Photo of ${fullName}`}
           width={64}
           height={64}
@@ -89,25 +77,6 @@ export function MemberCard({ member }: { member: Member }) {
             </li>
           ))}
         </ul>
-      ) : null}
-
-      {skills.length > 0 ? (
-        <ul className="flex flex-wrap gap-1.5" aria-label={`${fullName}'s skills`}>
-          {skills.map((skill) => (
-            <li key={skill}>
-              <Badge tone="neutral">{skill}</Badge>
-            </li>
-          ))}
-          {hiddenSkillCount > 0 ? (
-            <li>
-              <Badge tone="neutral">+{hiddenSkillCount} more</Badge>
-            </li>
-          ) : null}
-        </ul>
-      ) : null}
-
-      {member.bio ? (
-        <p className="text-body-sm text-body line-clamp-2">{member.bio}</p>
       ) : null}
 
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1.5 pt-2 text-body-sm">

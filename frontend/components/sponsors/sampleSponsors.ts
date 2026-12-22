@@ -3,13 +3,12 @@ import type { Sponsor } from "@/lib/types";
 /**
  * PLACEHOLDER SPONSOR DATA.
  *
- * Firestore has no seeded sponsors yet, so /sponsors falls back to this list
+ * The database has no sponsors yet, so /sponsors falls back to this list
  * so the page still renders with a realistic layout. Every name here is an
  * obviously-fake placeholder ("Example", "Placeholder", "Sample") — none of
  * these are real companies and none of this should be read as an actual
- * sponsorship claim. Replace by seeding the `sponsors` collection in
- * Firestore (see lib/firestore.ts `upsertSponsor`), then delete this file's
- * usage in app/sponsors/page.tsx.
+ * sponsorship claim. Replace them from Admin → Sponsors, then this fallback
+ * stops rendering.
  */
 export const SAMPLE_SPONSORS: Sponsor[] = [
   {
