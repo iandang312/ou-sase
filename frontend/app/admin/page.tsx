@@ -6,7 +6,7 @@ const SECTIONS = [
     href: "/admin/members",
     title: "Members",
     body: "Manage the member profile cards recruiters see, and who is visible.",
-    note: "Controls who appears on the public recruitment page.",
+    note: "Officers edit profiles members publish themselves.",
   },
   {
     href: "/admin/sponsors",
@@ -15,16 +15,34 @@ const SECTIONS = [
     note: "Shown on the public sponsors page.",
   },
   {
+    href: "/admin/events",
+    title: "Events",
+    body: "Create and delete the events the chapter publishes.",
+    note: "Photos can be attached to an event afterward.",
+  },
+  {
     href: "/admin/photos",
     title: "Event photos",
     body: "Manage the tabletop hero photos on the home page.",
     note: "Shown on the public home page.",
   },
   {
+    href: "/admin/site",
+    title: "Site content",
+    body: "Stats, year timeline, contact email, social links, and the join form.",
+    note: "Replaces the copy that used to be hard-coded.",
+  },
+  {
     href: "/admin/execs",
     title: "Officers",
-    body: "Invite next year's exec board and revoke access when officers graduate.",
-    note: "Access control — changes take effect immediately.",
+    body: "Admins change account roles. The board catalog keeps past execs.",
+    note: "Execs can edit the catalog but cannot change roles.",
+  },
+  {
+    href: "/admin/activity",
+    title: "Activity",
+    body: "A log of admin and exec changes for the next board handoff.",
+    note: "Member self-edits are not recorded here.",
   },
 ] as const;
 
@@ -38,7 +56,7 @@ export default function AdminHomePage() {
           look at Members first if you&apos;re new, since it controls what recruiters see.
         </p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {SECTIONS.map((section) => (
           <Link key={section.href} href={section.href}>
             <Card interactive className="flex h-full flex-col gap-2">

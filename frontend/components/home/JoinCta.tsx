@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/Layout";
 import { Reveal, RevealGroup } from "@/components/ui/Reveal";
 import { SquiggleRails } from "@/components/site/SquiggleRails";
+import { safeHttpUrl } from "@/lib/safeUrl";
 
 interface Step {
   step: string;
@@ -28,7 +29,9 @@ const STUDENT_STEPS: Step[] = [
 ];
 
 /** Closing dark band: what happens next, then one CTA for students, one for recruiters. */
-export function JoinCta() {
+export function JoinCta({ joinFormUrl = "" }: { joinFormUrl?: string }) {
+  const formHref = safeHttpUrl(joinFormUrl);
+  const joinHref = formHref ?? "/recruitment";
   return (
     <Section tone="dark" className="relative min-h-svh overflow-hidden flex flex-col justify-center">
       {/* This is the biggest tonal jump on the page (light -> dark); a
@@ -66,7 +69,11 @@ export function JoinCta() {
         </div>
 
         <Reveal className="mt-12 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <ButtonLink href="/recruitment" size="lg">
+          <ButtonLink
+            href={joinHref}
+            size="lg"
+            {...(formHref ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >
             Join the chapter
           </ButtonLink>
           <ButtonLink href="/sponsors" variant="outlineOnDark" size="lg">

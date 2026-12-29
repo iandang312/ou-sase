@@ -13,17 +13,17 @@ import type { Member } from "@/lib/types";
  */
 function summarize(members: Member[]) {
   const majors = new Map<string, number>();
-  const skills = new Map<string, number>();
+  const classes = new Map<string, number>();
   const seeking = new Map<string, number>();
   for (const m of members) {
     majors.set(m.major, (majors.get(m.major) ?? 0) + 1);
-    for (const s of m.skills) skills.set(s, (skills.get(s) ?? 0) + 1);
+    classes.set(m.classification, (classes.get(m.classification) ?? 0) + 1);
     for (const s of m.seeking) seeking.set(s, (seeking.get(s) ?? 0) + 1);
   }
   const topMajors = [...majors.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const topSkills = [...skills.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const classBreakdown = [...classes.entries()].sort((a, b) => b[1] - a[1]);
   const seekingBreakdown = [...seeking.entries()].sort((a, b) => b[1] - a[1]);
-  return { topMajors, topSkills, seekingBreakdown };
+  return { topMajors, classBreakdown, seekingBreakdown };
 }
 
 function DecorativeBlob({ className }: { className: string }) {
@@ -50,8 +50,14 @@ function Stage({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function TalentPoolScene({ members }: { members: Member[] }) {
-  const { topMajors, topSkills, seekingBreakdown } = summarize(members);
+export function TalentPoolScene({
+  members,
+  contactEmail = "sase@ou.edu",
+}: {
+  members: Member[];
+  contactEmail?: string;
+}) {
+  const { topMajors, classBreakdown, seekingBreakdown } = summarize(members);
 
   if (members.length === 0) return null;
 
@@ -111,16 +117,16 @@ export function TalentPoolScene({ members }: { members: Member[] }) {
 
           <SceneStep className="flex flex-col items-start justify-center pt-16" from={0.66} to={1} last>
             <span className="text-caption-strong uppercase tracking-[0.08em] text-pastel-lavender-ink">
-              Skills &amp; what they&rsquo;re seeking
+              Class year &amp; what they&rsquo;re seeking
             </span>
             <h3 className="mt-3 font-display text-title-lg text-ink max-w-[28ch]">
               Ready for internships, co-ops, and full-time roles.
             </h3>
             <ul className="mt-5 flex flex-wrap gap-2">
-              {topSkills.map(([skill, count]) => (
-                <li key={skill}>
+              {classBreakdown.map(([label, count]) => (
+                <li key={label}>
                   <Badge tone="lavender">
-                    {skill} · {count}
+                    {label} · {count}
                   </Badge>
                 </li>
               ))}
@@ -135,7 +141,7 @@ export function TalentPoolScene({ members }: { members: Member[] }) {
               ))}
             </ul>
             <div className="mt-6">
-              <ButtonLink href="mailto:sase@ou.edu" variant="primary">
+              <ButtonLink href={`mailto:${contactEmail}`} variant="primary">
                 Contact the chapter
               </ButtonLink>
             </div>

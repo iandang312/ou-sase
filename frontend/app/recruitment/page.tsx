@@ -6,16 +6,16 @@ import { RecruitmentBrowser } from "@/components/recruitment/RecruitmentBrowser"
 import { TalentPoolScene } from "@/components/recruitment/TalentPoolScene";
 import { HowRecruitingWorksScene } from "@/components/recruitment/HowRecruitingWorksScene";
 import { SAMPLE_MEMBERS } from "@/components/recruitment/sampleMembers";
-import { listVisibleMembers } from "@/lib/firestore";
+import { getSite, listVisibleMembers } from "@/lib/api";
 import { SHOW_PLACEHOLDER_DATA } from "@/lib/placeholders";
 import type { Member } from "@/lib/types";
 
 /**
- * Re-render from Firestore at most once a minute.
+ * Re-render from the API at most once a minute.
  *
  * Without this Next prerenders this page at BUILD time and bakes the data in,
- * so anything an exec changes in /admin would never appear on the live site
- * until someone redeployed. 60s keeps Firestore reads bounded while making
+ * so anything an officer changes in /admin would never appear on the live site
+ * until someone redeployed. 60s keeps API reads bounded while making
  * admin edits show up on their own.
  */
 export const revalidate = 60;
@@ -23,7 +23,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Recruitment",
   description:
-    "Browse OU SASE members who have opted in to be seen by recruiters — majors, skills, and resumes for engineering and science talent at the University of Oklahoma.",
+    "Browse OU SASE members who have opted in to be seen by recruiters — majors, class year, and resumes for engineering and science talent at the University of Oklahoma.",
 };
 
 /** Three quick-scan numbers for the hero. Derived from the SAME already
@@ -41,7 +41,8 @@ function heroStats(members: Member[]) {
 }
 
 export default async function RecruitmentPage(_props: PageProps<"/recruitment">) {
-  const visibleMembers = await listVisibleMembers();
+  const [visibleMembers, site] = await Promise.all([listVisibleMembers(), getSite()]);
+  const contactEmail = site.contactEmail;
   // Sample members are fictional people. Build-time convenience only —
   // publishing invented students to recruiters would be indefensible.
   const usingSampleData = visibleMembers.length === 0 && SHOW_PLACEHOLDER_DATA;
@@ -76,7 +77,7 @@ export default async function RecruitmentPage(_props: PageProps<"/recruitment">)
             </p>
           ) : null}
           <Reveal as="div" className="mt-6">
-            <ButtonLink href="mailto:sase@ou.edu" variant="primary">
+            <ButtonLink href={`mailto:${contactEmail}`} variant="primary">
               Contact the chapter
             </ButtonLink>
           </Reveal>
@@ -96,7 +97,7 @@ export default async function RecruitmentPage(_props: PageProps<"/recruitment">)
         </Container>
       </Section>
 
-      <TalentPoolScene members={members} />
+      <TalentPoolScene members={members} contactEmail={contactEmail} />
 
       {/* The interactive browser stays a normal, freely scrollable section —
           never inside a sticky ScrollScene — so filtering, focus and the
@@ -116,7 +117,7 @@ export default async function RecruitmentPage(_props: PageProps<"/recruitment">)
         </Container>
       </Section>
 
-      <HowRecruitingWorksScene />
+      <HowRecruitingWorksScene contactEmail={contactEmail} />
 
       <Section tone="dark" className="min-h-svh flex flex-col justify-center">
         <Container>

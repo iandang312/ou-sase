@@ -66,7 +66,7 @@ export function RecruitmentBrowser({ members }: { members: Member[] }) {
       if (major !== ALL && m.major !== major) return false;
       if (seeking !== ALL && !m.seeking.includes(seeking as Seeking)) return false;
       if (q) {
-        const haystack = `${m.firstName} ${m.lastName} ${m.skills.join(" ")}`.toLowerCase();
+        const haystack = `${m.firstName} ${m.lastName} ${m.major} ${m.classification}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;

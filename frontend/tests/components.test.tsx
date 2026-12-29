@@ -24,7 +24,6 @@ function makeMember(overrides: Partial<Member> = {}): Member {
     major: "Computer Science",
     gradYear: 2027,
     classification: "Junior",
-    skills: ["Python", "React"],
     visibleToRecruiters: true,
     seeking: ["Internship"],
     createdAt: "2026-01-01T00:00:00Z",

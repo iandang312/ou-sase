@@ -5,43 +5,10 @@ import { useState } from "react";
 
 import { Container, Section, SectionHeading } from "@/components/ui/Layout";
 import { ScrollScene, SceneStep, useSceneValue } from "@/components/ui/ScrollScene";
+import { DEFAULT_STATS } from "@/lib/siteDefaults";
+import type { SiteStat } from "@/lib/types";
 
-interface Stat {
-  target: number;
-  suffix: string;
-  label: string;
-  caption: string;
-  tone: "blue" | "mint" | "lavender";
-}
-
-// TODO(content): Huy — confirm every figure below against real chapter
-// records before this goes live. Placeholders only; do not treat as verified
-// counts.
-const STATS: Stat[] = [
-  {
-    target: 100,
-    suffix: "+",
-    label: "active members",
-    caption: "Students who show up to GBMs and events",
-    tone: "blue",
-  },
-  {
-    target: 12,
-    suffix: "+",
-    label: "events per year",
-    caption: "Workshops, socials, and service days combined",
-    tone: "mint",
-  },
-  {
-    target: 5,
-    suffix: "+",
-    label: "partner companies",
-    caption: "Recruiters who come back semester after semester",
-    tone: "lavender",
-  },
-];
-
-const TONE_WASH: Record<Stat["tone"], string> = {
+const TONE_WASH: Record<SiteStat["tone"], string> = {
   blue: "group-hover:bg-pastel-blue-soft",
   mint: "group-hover:bg-pastel-mint-soft",
   lavender: "group-hover:bg-pastel-lavender-soft",
@@ -72,7 +39,8 @@ function StatCounter({
 }
 
 /** A stat strip that counts itself up as the reader scrolls into it. */
-export function StatRow() {
+export function StatRow({ stats = DEFAULT_STATS }: { stats?: SiteStat[] }) {
+  const rows = stats.length > 0 ? stats : DEFAULT_STATS;
   return (
     <Section tone="light" className="relative !py-0">
       <div
@@ -92,7 +60,7 @@ export function StatRow() {
               align="center"
             />
             <div className="border-hairline grid grid-cols-1 divide-y divide-hairline overflow-hidden rounded-lg border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              {STATS.map((stat) => (
+              {rows.map((stat) => (
                 <div
                   key={stat.label}
                   className={`group flex flex-col items-center gap-2 px-6 py-8 text-center transition-colors duration-base ease-standard ${TONE_WASH[stat.tone]}`}

@@ -5,9 +5,9 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
-import { CloudinaryUploadField } from "@/components/admin/CloudinaryUploadField";
+import { R2UploadField } from "@/components/admin/R2UploadField";
 import { SaveStatus } from "@/components/admin/SaveStatus";
-import { deleteSponsor, listSponsors, upsertSponsor } from "@/lib/firestore";
+import { deleteSponsor, listSponsors, upsertSponsor } from "@/lib/api";
 import { safeHttpUrl } from "@/lib/safeUrl";
 import { validateSponsorDraft } from "@/lib/validation";
 import { SPONSOR_TIERS, type Sponsor, type SponsorTier } from "@/lib/types";
@@ -22,7 +22,7 @@ function emptyDraft(): SponsorDraft {
   return {
     name: "",
     tier: "Partner",
-    logoPublicId: undefined,
+    logoUrl: undefined,
     websiteUrl: "",
     blurb: "",
     since: undefined,
@@ -76,8 +76,16 @@ export function SponsorsManager() {
   }
 
   function startEdit(sponsor: Sponsor) {
-    const { id: _id, ...rest } = sponsor;
-    setDraft(rest);
+    setDraft({
+      name: sponsor.name,
+      tier: sponsor.tier,
+      logoUrl: sponsor.logoUrl,
+      websiteUrl: sponsor.websiteUrl ?? "",
+      blurb: sponsor.blurb ?? "",
+      since: sponsor.since ?? undefined,
+      active: sponsor.active,
+      order: sponsor.order,
+    });
     setSaveState("idle");
     setSaveError(null);
     setEditingId(sponsor.id);
@@ -97,6 +105,7 @@ export function SponsorsManager() {
         ...draft,
         name: draft.name.trim(),
         websiteUrl: safeHttpUrl(draft.websiteUrl),
+        logoUrl: safeHttpUrl(draft.logoUrl),
         id: editingId === "new" ? undefined : editingId!,
       });
       setSaveState("saved");
@@ -217,11 +226,12 @@ export function SponsorsManager() {
               />
             </label>
             <div className="md:col-span-2">
-              <CloudinaryUploadField
+              <R2UploadField
                 label="Logo"
                 folder="sponsors"
-                value={draft.logoPublicId}
-                onChange={(id) => setDraft({ ...draft, logoPublicId: id })}
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                value={draft.logoUrl}
+                onChange={(url) => setDraft({ ...draft, logoUrl: url })}
               />
             </div>
           </div>

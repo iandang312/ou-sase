@@ -3,9 +3,10 @@ import type { Member } from "@/lib/types";
 /**
  * PLACEHOLDER DATA — not real people.
  *
- * Rendered on /recruitment only when Firestore is unconfigured or has no
- * members with `visibleToRecruiters: true` yet, so the page never ships a
- * blank grid during development. Every name here is plainly fictional.
+ * Rendered on /recruitment only when the API has no members with
+ * `visibleToRecruiters: true` yet, so the page never ships a blank grid
+ * during development. Every name here is plainly fictional. Photo and resume
+ * are omitted so the cards show placeholders; real profiles require both.
  */
 export const SAMPLE_MEMBERS: Member[] = [
   {
@@ -16,8 +17,6 @@ export const SAMPLE_MEMBERS: Member[] = [
     major: "Computer Science",
     gradYear: 2026,
     classification: "Senior",
-    skills: ["Python", "React", "SQL", "AWS", "Git", "Java"],
-    bio: "Full-stack developer who has interned twice on developer-tooling teams and leads OU SASE's technical workshops.",
     visibleToRecruiters: true,
     seeking: ["Full-time", "Internship"],
     linkedinUrl: "https://linkedin.com/in/example-mai",
@@ -33,8 +32,6 @@ export const SAMPLE_MEMBERS: Member[] = [
     major: "Electrical Engineering",
     gradYear: 2027,
     classification: "Junior",
-    skills: ["MATLAB", "C++", "Circuit Design", "PCB Layout"],
-    bio: "Interested in power systems and signal processing; two semesters of undergraduate research on grid resilience.",
     visibleToRecruiters: true,
     seeking: ["Internship", "Co-op"],
     linkedinUrl: "https://linkedin.com/in/example-arjun",
@@ -49,8 +46,6 @@ export const SAMPLE_MEMBERS: Member[] = [
     major: "Chemical Engineering",
     gradYear: 2025,
     classification: "Senior",
-    skills: ["Aspen Plus", "Process Design", "Data Analysis", "R"],
-    bio: "Graduating this spring, looking for a process engineering role in energy or materials. Chapter treasurer for two years.",
     visibleToRecruiters: true,
     seeking: ["Full-time"],
     portfolioUrl: "https://example.com/lin-portfolio",
@@ -65,8 +60,6 @@ export const SAMPLE_MEMBERS: Member[] = [
     major: "Computer Engineering",
     gradYear: 2028,
     classification: "Sophomore",
-    skills: ["C", "Embedded Systems", "Verilog", "Linux"],
-    bio: "Building an embedded robotics project this year and looking for a first internship in firmware or hardware.",
     visibleToRecruiters: true,
     seeking: ["Internship", "Research"],
     githubUrl: "https://github.com/example-devon",
@@ -81,8 +74,6 @@ export const SAMPLE_MEMBERS: Member[] = [
     major: "Industrial & Systems Engineering",
     gradYear: 2026,
     classification: "Senior",
-    skills: ["Six Sigma", "SQL", "Tableau", "Excel", "Python"],
-    bio: "Supply chain and operations focus; summer internship in manufacturing analytics, now hunting for a full-time offer.",
     visibleToRecruiters: true,
     seeking: ["Full-time", "Co-op"],
     linkedinUrl: "https://linkedin.com/in/example-priya",
@@ -97,8 +88,6 @@ export const SAMPLE_MEMBERS: Member[] = [
     major: "Computer Science",
     gradYear: 2027,
     classification: "Junior",
-    skills: ["TypeScript", "Next.js", "Node.js", "Docker", "PostgreSQL"],
-    bio: "Web development and cloud infrastructure. Built the chapter's internal event-check-in tool as a volunteer project.",
     visibleToRecruiters: true,
     seeking: ["Internship"],
     githubUrl: "https://github.com/example-kenji",

@@ -55,7 +55,7 @@ function Print({
       style={style}
     >
       <CloudImage
-        publicId={photo.photoPublicId}
+        src={photo.photoUrl}
         alt={photo.alt}
         width={320}
         height={240}
@@ -147,16 +147,16 @@ export function TabletopGallery({
 }
 
 /**
- * Placeholder pile used until real event photos are uploaded to Cloudinary.
- * Replace by seeding the `eventPhotos` collection — see HANDOFF.md.
+ * Placeholder pile used until real event photos are saved in the admin.
+ * Replace them from Admin → Events / Event photos — see HANDOFF.md.
  */
 export const PLACEHOLDER_PHOTOS: EventPhoto[] = [
-  { id: "p1", photoPublicId: "", alt: "Members at the fall general body meeting", caption: "Fall GBM", rotation: -5, scale: 1, featured: true, order: 0 },
-  { id: "p2", photoPublicId: "", alt: "Chapter members at the SASE national convention", caption: "National Convention", rotation: 3, scale: 1.04, featured: true, order: 1 },
-  { id: "p3", photoPublicId: "", alt: "Resume workshop with industry mentors", caption: "Resume workshop", rotation: -2, scale: 0.98, featured: false, order: 2 },
-  { id: "p4", photoPublicId: "", alt: "Lunar New Year celebration on campus", caption: "Lunar New Year", rotation: 6, scale: 1.02, featured: true, order: 3 },
-  { id: "p5", photoPublicId: "", alt: "Corporate networking night with sponsors", caption: "Networking night", rotation: -4, scale: 1, featured: false, order: 4 },
-  { id: "p6", photoPublicId: "", alt: "Volunteers at the STEM outreach day", caption: "STEM outreach", rotation: 2, scale: 1.03, featured: false, order: 5 },
-  { id: "p7", photoPublicId: "", alt: "Intramural team after the championship game", caption: "Intramurals", rotation: -6, scale: 0.97, featured: false, order: 6 },
-  { id: "p8", photoPublicId: "", alt: "Graduating seniors at the end of year banquet", caption: "Senior banquet", rotation: 4, scale: 1.01, featured: true, order: 7 },
+  { id: "p1", photoUrl: "", alt: "Members at the fall general body meeting", caption: "Fall GBM", rotation: -5, scale: 1, featured: true, order: 0 },
+  { id: "p2", photoUrl: "", alt: "Chapter members at the SASE national convention", caption: "National Convention", rotation: 3, scale: 1.04, featured: true, order: 1 },
+  { id: "p3", photoUrl: "", alt: "Resume workshop with industry mentors", caption: "Resume workshop", rotation: -2, scale: 0.98, featured: false, order: 2 },
+  { id: "p4", photoUrl: "", alt: "Lunar New Year celebration on campus", caption: "Lunar New Year", rotation: 6, scale: 1.02, featured: true, order: 3 },
+  { id: "p5", photoUrl: "", alt: "Corporate networking night with sponsors", caption: "Networking night", rotation: -4, scale: 1, featured: false, order: 4 },
+  { id: "p6", photoUrl: "", alt: "Volunteers at the STEM outreach day", caption: "STEM outreach", rotation: 2, scale: 1.03, featured: false, order: 5 },
+  { id: "p7", photoUrl: "", alt: "Intramural team after the championship game", caption: "Intramurals", rotation: -6, scale: 0.97, featured: false, order: 6 },
+  { id: "p8", photoUrl: "", alt: "Graduating seniors at the end of year banquet", caption: "Senior banquet", rotation: 4, scale: 1.01, featured: true, order: 7 },
 ];

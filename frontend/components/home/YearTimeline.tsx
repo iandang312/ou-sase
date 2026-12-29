@@ -4,6 +4,8 @@ import { motion, useTransform } from "motion/react";
 
 import { Container, Section, SectionHeading } from "@/components/ui/Layout";
 import { ScrollScene, useScene, useSceneValue } from "@/components/ui/ScrollScene";
+import { DEFAULT_TIMELINE } from "@/lib/siteDefaults";
+import type { TimelineEntry } from "@/lib/types";
 
 interface TimelineItem {
   tag: string;
@@ -12,73 +14,29 @@ interface TimelineItem {
   tone: "blue" | "peach" | "mint";
 }
 
-// Generic, true-to-the-chapter copy — the recurring shape of a SASE year, not
-// specific dates or counts. Reuses categories already established by
-// FeatureCards (careers / community / service) and events already named
-// elsewhere on the site (national convention, Lunar New Year).
-const YEAR_ITEMS: TimelineItem[] = [
-  {
-    tag: "Welcome",
-    title: "Involvement fair & welcome social",
-    body: "New members find SASE early in the semester — tabling, an info session, and a first social to meet the chapter.",
-    tone: "peach",
-  },
-  {
-    tag: "Community",
-    title: "General body meetings",
-    body: "Regular GBMs mix chapter updates, speakers, and food — the steady heartbeat between the bigger events.",
-    tone: "peach",
-  },
-  {
-    tag: "Careers",
-    title: "Recruiting season",
-    body: "Resume workshops and mock interviews line up with employer info sessions, so members walk in prepared.",
-    tone: "blue",
-  },
-  {
-    tag: "Culture",
-    title: "Cultural celebrations",
-    body: "Lunar New Year and other celebrations, open to the whole OU community, not just the chapter.",
-    tone: "peach",
-  },
-  {
-    tag: "Careers",
-    title: "National convention",
-    body: "Chapter members travel to SASE's national convention to recruit, learn, and represent OU.",
-    tone: "blue",
-  },
-  {
-    tag: "Service",
-    title: "Outreach & volunteer days",
-    body: "STEM outreach for younger students and volunteer days that put the chapter's time where its values are.",
-    tone: "mint",
-  },
-];
-
 const TONE_STYLES: Record<TimelineItem["tone"], { wash: string; fill: string; ink: string }> = {
   blue: { wash: "bg-pastel-blue-soft", fill: "bg-pastel-blue", ink: "text-pastel-blue-ink" },
   peach: { wash: "bg-pastel-peach-soft", fill: "bg-pastel-peach", ink: "text-pastel-peach-ink" },
   mint: { wash: "bg-pastel-mint-soft", fill: "bg-pastel-mint", ink: "text-pastel-mint-ink" },
 };
 
-const COUNT = YEAR_ITEMS.length;
-
 /**
  * The horizontal scrub. Reads scene progress and slides a track that is
- * `COUNT * 100%` wide by `-100 * (COUNT - 1) / COUNT` percent of its own
+ * `count * 100%` wide by `-100 * (count - 1) / count` percent of its own
  * width — percentage math, not a measured pixel width, so it holds at any
  * viewport size without a resize observer.
  */
-function TimelineTrack() {
+function TimelineTrack({ items }: { items: TimelineItem[] }) {
+  const count = Math.max(items.length, 1);
   const { isStatic } = useScene();
-  const raw = useSceneValue([0.06, 0.94], [0, (-100 * (COUNT - 1)) / COUNT]);
+  const raw = useSceneValue([0.06, 0.94], [0, (-100 * (count - 1)) / count]);
   const x = useTransform(raw, (v) => `${v}%`);
 
   if (isStatic) {
     return (
       <Container>
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {YEAR_ITEMS.map((item, i) => {
+          {items.map((item, i) => {
             const tone = TONE_STYLES[item.tone];
             return (
               <li
@@ -86,7 +44,7 @@ function TimelineTrack() {
                 className="rounded-xl border border-hairline bg-surface-card p-6"
               >
                 <span className="text-caption text-muted font-mono uppercase tracking-[0.08em]">
-                  {String(i + 1).padStart(2, "0")} / {String(COUNT).padStart(2, "0")}
+                  {String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
                 </span>
                 <span
                   className={`mt-2 inline-flex items-center rounded-pill px-3 py-1 text-caption-strong uppercase tracking-[0.06em] ${tone.fill} ${tone.ink}`}
@@ -104,14 +62,14 @@ function TimelineTrack() {
   }
 
   return (
-    <motion.div className="flex h-full" style={{ width: `${COUNT * 100}%`, x }}>
-      {YEAR_ITEMS.map((item, i) => {
+    <motion.div className="flex h-full" style={{ width: `${count * 100}%`, x }}>
+      {items.map((item, i) => {
         const tone = TONE_STYLES[item.tone];
         return (
           <div
             key={item.title}
             className="flex h-full flex-shrink-0 items-center justify-center px-4"
-            style={{ width: `${100 / COUNT}%` }}
+            style={{ width: `${100 / count}%` }}
           >
             <div className="relative mx-auto flex max-w-[560px] flex-col items-center gap-4 text-center">
               <div
@@ -119,7 +77,7 @@ function TimelineTrack() {
                 className={`pointer-events-none absolute -top-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full ${tone.wash} blur-2xl`}
               />
               <span className="text-caption text-muted font-mono relative uppercase tracking-[0.08em]">
-                {String(i + 1).padStart(2, "0")} / {String(COUNT).padStart(2, "0")}
+                {String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
               </span>
               <span
                 className={`relative inline-flex items-center rounded-pill px-3 py-1 text-caption-strong uppercase tracking-[0.06em] ${tone.fill} ${tone.ink}`}
@@ -137,7 +95,13 @@ function TimelineTrack() {
 }
 
 /** "Year at a glance" — the chapter's recurring rhythm, scrubbed horizontally. */
-export function YearTimeline() {
+export function YearTimeline({ items }: { items?: TimelineEntry[] }) {
+  const rows: TimelineItem[] = (items && items.length > 0 ? items : DEFAULT_TIMELINE).map((item) => ({
+    tag: item.tag,
+    title: item.title,
+    body: item.body,
+    tone: item.tone,
+  }));
   return (
     <Section tone="soft" className="relative">
       <div
@@ -152,7 +116,7 @@ export function YearTimeline() {
         />
       </Container>
       <ScrollScene length={3} className="mt-6 md:mt-10" stageClassName="pt-16">
-        <TimelineTrack />
+        <TimelineTrack items={rows} />
       </ScrollScene>
     </Section>
   );
