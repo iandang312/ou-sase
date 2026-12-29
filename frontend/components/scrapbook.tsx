@@ -17,7 +17,9 @@ export function Scrapbook() {
         <Card polaroid={mainPolaroid} main />
         <Ribbon />
       </div>
-      <div aria-hidden className={styles.below} />
+      <div aria-hidden className={styles.below}>
+        <div className={styles.mascot} />
+      </div>
     </section>
   );
 }

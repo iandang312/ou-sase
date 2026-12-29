@@ -20,7 +20,21 @@
 }
 
 .below {
+  position: relative;
   aspect-ratio: 390 / 1580;
+}
+
+/* Stands on the crest of the middle wave. `left` and `top` are where his feet go, so
+   update them if that wave moves. The picture is 114 by 109 pixels. */
+.mascot {
+  position: absolute;
+  left: 70.5%;
+  top: 20.35%;
+  width: 76px;
+  aspect-ratio: 114 / 109;
+  translate: -70% -98%;
+  background: url("../assets/mascot.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
 }
 
 /* Polaroids are placed in percentages, so the group scales together. */
@@ -92,6 +106,11 @@
     aspect-ratio: 8 / 10;
   }
 
+  .mascot {
+    left: 70.1%;
+    top: 18.33%;
+  }
+
   .polaroid {
     left: var(--left);
     top: var(--top);
@@ -104,5 +123,11 @@
   .main {
     --edge: 1.1cqw;
     --strip: 4.4cqw;
+  }
+}
+
+@media (width >= 64rem) {
+  .mascot {
+    width: 114px;
   }
 }
