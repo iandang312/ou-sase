@@ -2,7 +2,7 @@ import paths from "@/lib/ribbon-paths.json";
 import styles from "./ribbon.module.css";
 
 const name = "Society of Asian Scientists and Engineers";
-const place = "at the University of Oklahoma";
+const place = "@ the University of Oklahoma";
 
 // Letters of the name that lean a little, by position, in degrees. Pick ones with
 // room, such as the end of a word, or they bump into their neighbors.

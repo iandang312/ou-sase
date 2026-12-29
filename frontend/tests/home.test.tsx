@@ -14,7 +14,7 @@ describe("Home", () => {
       "Society of Asian Scientists and Engineers",
     );
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "at the University of Oklahoma",
+      "@ the University of Oklahoma",
     );
   });
 

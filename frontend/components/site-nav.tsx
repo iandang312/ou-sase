@@ -9,7 +9,9 @@ export function SiteNav() {
         aria-label="Main"
         className="page-width flex h-14 items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]"
       >
-        <span className="font-serif text-xl whitespace-nowrap sm:text-2xl">OU SASE</span>
+        <span className="font-serif text-xl whitespace-nowrap sm:text-2xl">
+          OU SASE
+        </span>
         <div className="flex gap-2.5 min-[390px]:gap-4 sm:gap-10">
           {items.map((item) => (
             <NavButton key={item} label={item} />

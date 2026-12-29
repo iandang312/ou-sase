@@ -22,7 +22,13 @@ export function Scrapbook() {
   );
 }
 
-function Card({ polaroid, main = false }: { polaroid: Polaroid; main?: boolean }) {
+function Card({
+  polaroid,
+  main = false,
+}: {
+  polaroid: Polaroid;
+  main?: boolean;
+}) {
   const { src, alt, date, caption, desktop, phone } = polaroid;
   const spot = {
     "--left": `${desktop.left}%`,
@@ -36,7 +42,10 @@ function Card({ polaroid, main = false }: { polaroid: Polaroid; main?: boolean }
   } as CSSProperties;
 
   return (
-    <figure style={spot} className={`${styles.polaroid} ${main ? styles.main : ""}`}>
+    <figure
+      style={spot}
+      className={`${styles.polaroid} ${main ? styles.main : ""}`}
+    >
       <div className={styles.picture}>
         <Image
           src={src}
