@@ -5,7 +5,7 @@ import { mainPolaroid, polaroids, type Polaroid } from "@/lib/scrapbook";
 import styles from "./scrapbook.module.css";
 
 /** Five overlapping polaroids and a ribbon with the name, on a pixel art background
-    that runs on for one more screen below them. */
+    that runs on for two more screens below them. */
 export function Scrapbook() {
   return (
     <section className={styles.section}>

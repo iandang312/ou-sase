@@ -3,9 +3,10 @@
 //   node scripts/generate-waves.mjs
 //
 // Everything is made of whole square cells on one grid, in flat colors. The drawing
-// is two screens tall: a wave behind the photos, with the same curve as the ribbon,
-// and its mirror image one screen further down. On each screen, keep the wave under
-// 40% of the height, 10 to 15 stars, and at least half of the background empty.
+// is three screens tall: a wave behind the photos, with the same curve as the ribbon,
+// then one on each screen further down. Every other wave is mirrored and has its
+// colors in reverse, with violet on top. On each screen, keep the wave under 40% of
+// the height, 10 to 15 stars, and at least half of the background empty.
 import { readFileSync, writeFileSync } from "node:fs";
 
 // The main colors come from the site theme. Run this again after changing them
@@ -24,13 +25,16 @@ const starColors = [shades[1], theme("accent")];
 
 const paths = JSON.parse(readFileSync("lib/ribbon-paths.json", "utf8"));
 
+// To change this, also change the height of .below in scrapbook.module.css, and add
+// or remove stars.
+const screens = 3;
+
 const drawings = [
   {
     file: "assets/waves.svg",
     ribbon: paths.desktop,
     cell: 10,
     columns: 360, // Extra columns on both sides are for ultrawide screens.
-    rows: 180,
     screen: 900, // Height of one screen.
     width: 1440,
     firstColumn: 108,
@@ -54,6 +58,14 @@ const drawings = [
       [133, 159],
       [-29, 104],
       [172, 163],
+      [26, 186],
+      [108, 190],
+      [67, 201],
+      [17, 249],
+      [83, 258],
+      [128, 252],
+      [-28, 192],
+      [173, 247],
     ],
     squares: [
       [13, 27],
@@ -72,6 +84,14 @@ const drawings = [
       [33, 165],
       [170, 100],
       [-25, 170],
+      [57, 183],
+      [136, 184],
+      [9, 203],
+      [104, 250],
+      [44, 262],
+      [62, 248],
+      [168, 205],
+      [-33, 255],
     ],
   },
   {
@@ -79,7 +99,6 @@ const drawings = [
     ribbon: paths.phone,
     cell: 6.5,
     columns: 60,
-    rows: 243,
     screen: 790,
     width: 390,
     firstColumn: 0,
@@ -96,6 +115,14 @@ const drawings = [
       [26, 153],
       [9, 213],
       [50, 221],
+      [13, 243],
+      [45, 250],
+      [28, 262],
+      [52, 274],
+      [11, 277],
+      [47, 332],
+      [14, 341],
+      [38, 353],
     ],
     squares: [
       [57, 44],
@@ -112,6 +139,13 @@ const drawings = [
       [32, 210],
       [42, 234],
       [22, 228],
+      [31, 247],
+      [55, 260],
+      [40, 280],
+      [24, 274],
+      [27, 333],
+      [55, 345],
+      [7, 354],
     ],
   },
 ];
@@ -132,17 +166,27 @@ function heightAlong(path) {
     (samples.find(([sampleX]) => sampleX >= x) ?? samples.at(-1))[1];
 }
 
-/** One wave: a flat shape per shade, following `height`. */
-function drawWave(height, { cell, columns, firstColumn, starts, end }) {
+/** One wave: a flat shape per shade, following `height`. Pale pink is on top, or
+    violet if `reversed`. */
+function drawWave(
+  height,
+  { cell, columns, firstColumn, starts, end },
+  reversed,
+) {
   // The first row of a shade in every column. Light comes from the upper left, so
-  // lit shades reach further down on slopes that face that way.
-  const edge = (offset, lit = 0) =>
-    Array.from({ length: columns }, (_, column) => {
+  // the paler of two pinks reaches further into the other on slopes that face that way.
+  const edge = (offset, lit = 0) => {
+    const rows = Array.from({ length: columns }, (_, column) => {
       const x = (column - firstColumn + 0.5) * cell;
       const slope = (height(x + cell) - height(x - cell)) / (2 * cell);
       const light = Math.max(-1, Math.min(1, -slope / 0.25));
       return Math.round((height(x) + offset) / cell + lit * light);
     });
+    // Flatten single cells that stick out of a level stretch.
+    return rows.map((row, i) =>
+      rows[i - 1] === rows[i + 1] ? rows[i - 1] : row,
+    );
+  };
 
   // Every shade fills down to the bottom of the wave and the next one is drawn over
   // it, so no gaps can show between cells.
@@ -150,11 +194,13 @@ function drawWave(height, { cell, columns, firstColumn, starts, end }) {
     .map((row) => `V${row}h-1`)
     .reverse()
     .join("");
+  const colors = reversed ? shades.toReversed() : shades;
   return starts.map((offset, i) => {
-    const isLit = i >= 1 && i <= 3; // The pinks below the palest one.
-    const top = edge(offset, isLit ? 0.9 : 0);
+    // Only where two pinks meet. The paler one is above, or below if reversed.
+    const isLit = reversed ? i >= 3 : i >= 1 && i <= 3;
+    const top = edge(offset, isLit ? (reversed ? -0.9 : 0.9) : 0);
     const steps = top.map((row) => `V${row}h1`).join("");
-    return `<path fill="${shades[i]}" d="M0 ${top[0]}${steps}${bottom}Z"/>`;
+    return `<path fill="${colors[i]}" d="M0 ${top[0]}${steps}${bottom}Z"/>`;
   });
 }
 
@@ -170,12 +216,19 @@ function drawStars({ firstColumn, plusSigns, squares }) {
 }
 
 for (const drawing of drawings) {
-  const { file, ribbon, cell, columns, rows, screen, width } = drawing;
+  const { file, ribbon, cell, columns, screen, width } = drawing;
+  const rows = Math.round((screens * screen) / cell);
   const height = heightAlong(ribbon);
   const shapes = [
     ...drawStars(drawing),
-    ...drawWave(height, drawing),
-    ...drawWave((x) => height(width - x) + screen, drawing),
+    ...Array.from({ length: screens }, (_, i) => {
+      const flip = i % 2 === 1;
+      return drawWave(
+        (x) => height(flip ? width - x : x) + i * screen,
+        drawing,
+        flip,
+      );
+    }).flat(),
   ];
 
   writeFileSync(
