@@ -25,4 +25,6 @@ Visit http://localhost:8000/health to confirm it's running.
 ```bash
 uv run pytest
 uv run ruff check .
+uv run ruff format --check .   # drop `--check` to fix
+uv run mypy
 ```
