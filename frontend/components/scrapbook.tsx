@@ -1,11 +1,13 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { LogoGrid } from "@/components/logo-grid";
 import { Ribbon } from "@/components/ribbon";
+import { companies } from "@/lib/companies";
 import { mainPolaroid, polaroids, type Polaroid } from "@/lib/scrapbook";
 import styles from "./scrapbook.module.css";
 
-/** Five overlapping polaroids and a ribbon with the name, on a pixel art background
-    that runs on for two more screens below them. */
+/** Five overlapping polaroids and a ribbon with the name, then the mission statement
+    and where members have been placed, on a pixel art background that runs on below. */
 export function Scrapbook() {
   return (
     <section className={styles.section}>
@@ -17,8 +19,20 @@ export function Scrapbook() {
         <Card polaroid={mainPolaroid} main />
         <Ribbon />
       </div>
-      <div aria-hidden className={styles.below}>
-        <div className={styles.mascot} />
+      <div className={styles.below}>
+        <div className={styles.about}>
+          <p className={styles.mission}>
+            Our mission is to build a welcoming community for our students and
+            help them reach their highest academic and professional potential.
+          </p>
+          <div className={styles.placements}>
+            <p className={styles.placed}>
+              SASE has helped send our members to places like:
+            </p>
+            <LogoGrid logos={companies} />
+          </div>
+        </div>
+        <div aria-hidden className={styles.mascot} />
       </div>
     </section>
   );

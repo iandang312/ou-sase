@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import Home from "@/app/page";
+import { companies } from "@/lib/companies";
 import { mainPolaroid, polaroids } from "@/lib/scrapbook";
 
 describe("Home", () => {
@@ -18,10 +19,23 @@ describe("Home", () => {
     );
   });
 
+  it("states the mission", () => {
+    expect(screen.getByText(/^Our mission is to/)).toBeInTheDocument();
+  });
+
+  it("shows where members have been placed", () => {
+    const logos = within(screen.getByRole("list")).getAllByRole("img");
+    expect(logos.map((logo) => logo.getAttribute("alt"))).toEqual(
+      companies.slice(0, 5).map((company) => company.alt),
+    );
+  });
+
   it("has a navbar with the four placeholder buttons", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(nav).toHaveTextContent("OU SASE");
-    const buttons = screen.getAllByRole("button").map((b) => b.textContent);
+    const buttons = within(nav)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
     expect(buttons).toEqual(["About", "Members", "Sponsor", "Login"]);
   });
 

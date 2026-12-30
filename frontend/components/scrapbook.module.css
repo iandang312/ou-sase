@@ -10,8 +10,8 @@
   background: url("../assets/waves-phone.svg") top / 100% auto no-repeat;
 }
 
-/* The photos take one screen and .below takes two. Keep them in that proportion, so
-   the background lines up. */
+/* The photos take one screen. .below takes two, plus the `room` in that script. Keep
+   them in that proportion, so the background lines up. */
 .spread,
 .below {
   margin-inline: auto;
@@ -21,7 +21,38 @@
 
 .below {
   position: relative;
-  aspect-ratio: 390 / 1580;
+  container-type: inline-size;
+  aspect-ratio: 390 / 1690.5;
+}
+
+/* In the gap between the photos and the middle wave, and sized with them. Starts a
+   little above .below, right under the photos. */
+.about {
+  position: absolute;
+  top: -12cqw;
+  inset-inline: 7cqw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13cqw;
+  font-family: var(--font-instrument-serif);
+  letter-spacing: -0.01em;
+}
+
+.mission {
+  font-size: 8.4cqw;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* On phones, the film roll uses almost the full width of the screen. */
+.placements > :last-child {
+  margin-inline: -4cqw;
+}
+
+.placed {
+  margin-bottom: 0.9em;
+  font-size: 5cqw;
+  line-height: 1.15;
 }
 
 /* Stands on the crest of the middle wave. `left` and `top` are where his feet go, so
@@ -29,7 +60,7 @@
 .mascot {
   position: absolute;
   left: 70.5%;
-  top: 20.35%;
+  top: 110.8cqw;
   width: 76px;
   aspect-ratio: 114 / 109;
   translate: -70% -98%;
@@ -103,12 +134,35 @@
   }
 
   .below {
-    aspect-ratio: 8 / 10;
+    aspect-ratio: 1440 / 2040;
+  }
+
+  .about {
+    top: -5.6cqw;
+    gap: 3.9cqw;
+  }
+
+  .mission {
+    font-size: 3.6cqw;
+  }
+
+  .placed {
+    margin-bottom: 0.6em;
+    font-size: max(2.3cqw, 0.95rem);
+    text-align: center;
+  }
+
+  /* Centers the film roll, which can be wider than the text. It is 226 pixels wide in
+     the drawing, 113 on each side. Each one is a whole number of pixels on screen, so
+     its lines all come out equally thick. */
+  .placements > :last-child {
+    margin-inline: calc(50% - 113 * round(0.3472cqw, 1px));
   }
 
   .mascot {
     left: 70.1%;
-    top: 18.33%;
+    top: 39.6cqw;
+    width: min(76px, 10cqw);
   }
 
   .polaroid {
@@ -126,7 +180,8 @@
   }
 }
 
-@media (width >= 64rem) {
+/* Full size only when there is room between him and the logos. */
+@container (width >= 72rem) {
   .mascot {
     width: 114px;
   }
