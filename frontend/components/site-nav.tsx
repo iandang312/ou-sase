@@ -1,3 +1,7 @@
+import Image from "next/image";
+
+import logo from "@/assets/sase-logo-header.png";
+
 // Placeholders: swap these buttons for <Link>s once the pages exist.
 const items = ["About", "Members", "Sponsor"];
 
@@ -9,9 +13,9 @@ export function SiteNav() {
         aria-label="Main"
         className="page-width flex h-14 items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]"
       >
-        <span className="font-serif text-xl whitespace-nowrap sm:text-2xl">
-          OU SASE
-        </span>
+        <div className="relative aspect-[2014/615] h-6 min-[390px]:h-8 sm:h-9">
+          <Image src={logo} alt="OU SASE" fill sizes="7.5rem" loading="eager" />
+        </div>
         <div className="flex gap-2.5 min-[390px]:gap-4 sm:gap-10">
           {items.map((item) => (
             <NavButton key={item} label={item} />

@@ -24,20 +24,41 @@ const socials = [
   },
 ];
 
-/** A strip of polaroid card across the bottom of the page, like the navbar. */
+/** A strip of polaroid card across the bottom of the page, in three parts like the
+    navbar. */
 export function SiteFooter() {
   return (
     <footer className="bg-surface shadow-footer">
-      <div className="page-width flex items-center justify-between py-6">
-        <div className="relative aspect-[1540/1476] h-20 sm:h-24">
+      <div className="page-width flex flex-col items-center gap-5 py-8 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4 md:py-7">
+        <div className="relative aspect-[1540/1476] h-26">
           <Image
             src={logo}
             alt="Society of Asian Scientists and Engineers"
             fill
-            sizes="6.5rem"
+            sizes="7rem"
           />
         </div>
-        <nav aria-label="Social media" className="-mr-2 flex sm:gap-3">
+        <div className="text-center">
+          <p className="font-serif text-2xl leading-tight tracking-[-0.01em] text-balance lg:text-3xl xl:text-4xl">
+            Society of Asian Scientists and Engineers
+          </p>
+          <address className="mt-2 text-sm leading-relaxed not-italic lg:text-base">
+            660 Parrington Oval, Norman, OK 73019
+            <span aria-hidden className="mx-2.5 hidden lg:inline">
+              ·
+            </span>
+            <a
+              href="mailto:ou@saseconnect.org"
+              className="mx-auto block w-fit underline underline-offset-4 transition-colors hover:text-link lg:inline"
+            >
+              ou@saseconnect.org
+            </a>
+          </address>
+        </div>
+        <nav
+          aria-label="Social media"
+          className="flex gap-2 md:-mr-2 md:justify-self-end"
+        >
           {socials.map(({ name, href, size: [width, height], icon }) => (
             <a
               key={name}

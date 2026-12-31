@@ -37,16 +37,16 @@ describe("Home", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
-  it("has a navbar with the four placeholder buttons", () => {
+  it("has a navbar with the logo and the four placeholder buttons", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(nav).toHaveTextContent("OU SASE");
+    expect(within(nav).getByAltText("OU SASE")).toBeInTheDocument();
     const buttons = within(nav)
       .getAllByRole("button")
       .map((b) => b.textContent);
     expect(buttons).toEqual(["About", "Members", "Sponsor", "Login"]);
   });
 
-  it("has a footer with the logo and the social media links", () => {
+  it("has a footer with the logo, address, email and social media links", () => {
     const footer = within(screen.getByRole("contentinfo"));
     expect(
       footer.getByAltText("Society of Asian Scientists and Engineers"),
@@ -54,6 +54,10 @@ describe("Home", () => {
     expect(
       footer.getByRole("navigation", { name: "Social media" }),
     ).toHaveTextContent("DiscordInstagramLinkedIn");
+    expect(footer.getByText(/^660 Parrington Oval/)).toBeInTheDocument();
+    expect(
+      footer.getByRole("link", { name: "ou@saseconnect.org" }),
+    ).toHaveAttribute("href", "mailto:ou@saseconnect.org");
   });
 
   it.each([mainPolaroid, ...polaroids])(
