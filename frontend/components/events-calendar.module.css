@@ -1,0 +1,301 @@
+/* Ruled paper, in the same off-white as the polaroids. */
+.paper {
+  --gap: max(1.25rem, 5.65cqw); /* From one ruled line to the next. */
+  --margin: 24cqw; /* Left of the pink line. */
+  --rule: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  --ink: color-mix(in srgb, var(--color-foreground) 26%, transparent);
+  --lavender: #d8cdff;
+  --ruled: repeating-linear-gradient(
+    transparent 0 calc(var(--gap) - 1px),
+    var(--rule) calc(var(--gap) - 1px) var(--gap)
+  );
+  position: relative;
+  isolation: isolate;
+  padding-bottom: var(--gap);
+}
+
+/* The shadow under the sheet, deeper at the bottom, where it lifts off the page. */
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: auto 1.5% 10px;
+  z-index: -2;
+  height: 40px;
+  border-radius: 50% / 20px;
+  box-shadow: 0 22px 26px
+    color-mix(in srgb, var(--color-foreground) 30%, transparent);
+}
+
+/* The sheet itself, with its margin line and three punched holes. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding-left: 2.4cqw;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--color-primary) 55%, transparent) 0 0
+      )
+      var(--margin) 0 / 1.5px 100% no-repeat,
+    url("../assets/paper-folds.svg") center / 100% 100% no-repeat,
+    var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-foreground) 6%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent);
+}
+
+.sheet i {
+  width: 4cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-background);
+  box-shadow:
+    inset 0 2px 2px color-mix(in srgb, var(--color-foreground) 22%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-foreground) 5%, transparent);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  height: calc(var(--gap) * 3);
+  padding-inline: 7cqw 1cqw;
+  font-family: var(--font-instrument-serif);
+  font-size: max(1.5rem, 7.2cqw);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.bar button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.bar button:hover {
+  color: var(--color-link);
+}
+
+.bar button:last-child {
+  scale: -1 1;
+}
+
+.bar svg {
+  width: 12px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* The number of a day. */
+.paper time {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.25rem;
+  line-height: 1;
+}
+
+.paper [aria-current] time {
+  background: var(--lavender);
+}
+
+/* Drawn in pixels, like the mascot and the film roll. */
+.note {
+  --px: max(2.5px, 0.64cqw);
+  padding: calc(var(--px) * 2 + 0.5cqw) 2.4cqw 1cqw;
+  rotate: var(--tilt);
+  border: var(--px) solid transparent;
+  border-image: url("../assets/note-pink.svg") 3 4 5 1 fill /
+    calc(var(--px) * 3) calc(var(--px) * 4) calc(var(--px) * 5) var(--px);
+  filter: drop-shadow(
+    0 3px 3px color-mix(in srgb, var(--color-foreground) 16%, transparent)
+  );
+  line-height: 1.2;
+}
+
+.lavender {
+  border-image-source: url("../assets/note-lavender.svg");
+}
+
+.title {
+  font-family: var(--font-geist-pixel), var(--font-geist-mono);
+  font-size: max(1rem, 4.6cqw);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.title[data-long] {
+  font-size: max(0.875rem, 4.1cqw);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+  margin-top: 0.2em;
+  font-size: max(0.8125rem, 3.4cqw);
+}
+
+.details p:first-child::after {
+  content: ", ";
+}
+
+.month {
+  display: none;
+}
+
+/* One row for each day, with its name in the margin. Rows keep their height, and a note
+   that is too tall sticks out of its row. */
+.week li {
+  display: grid;
+  grid-template: 100% / var(--margin) 1fr;
+  align-items: center;
+  height: calc(var(--gap) * 3);
+  border-bottom: 1px solid var(--ink);
+  background: var(--ruled);
+}
+
+.week .notes {
+  padding-inline: 4cqw;
+}
+
+/* Nearly level, since the notes are wide here. */
+.week .note {
+  rotate: calc(var(--tilt) * 0.6);
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 8cqw 1.5cqw;
+  font-family: var(--font-geist-mono);
+  font-size: var(--text-label);
+}
+
+/* By the width of the page content, not the screen, since a phone held sideways is
+   wide but has no room for a month. */
+@container (width >= 48rem) {
+  .week {
+    display: none;
+  }
+
+  .month {
+    --gap: max(1.5625rem, 1.74cqw);
+    --margin: max(2.75rem, 4cqw);
+    --side: max(1rem, 1.7cqw); /* Right of the table. */
+    display: block;
+  }
+
+  .month .sheet {
+    padding-left: calc(var(--margin) / 2 - max(1rem, 1.4cqw) / 2);
+  }
+
+  .month .sheet i {
+    width: max(1rem, 1.4cqw);
+  }
+
+  .month .bar {
+    height: calc(var(--gap) * 2.25);
+    padding-inline: var(--margin) var(--side);
+    font-size: max(1.75rem, 2.3cqw);
+  }
+
+  .month table {
+    margin-inline: calc(var(--margin) + 0.75rem) var(--side);
+    width: calc(100% - var(--margin) - 0.75rem - var(--side));
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-family: var(--font-geist-mono);
+    font-size: var(--text-label);
+  }
+
+  .month th {
+    height: calc(var(--gap) * 1.25);
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .month td {
+    position: relative;
+    height: calc(var(--gap) * 4);
+    padding: 0;
+    border: 1px solid var(--ink);
+    background: var(--ruled);
+    vertical-align: top;
+  }
+
+  /* Carries the ruled lines on to both edges of the sheet. */
+  .month td:first-child::before,
+  .month td:last-child::after {
+    content: "";
+    position: absolute;
+    inset-block: 0 -1px;
+    right: 100%;
+    z-index: -1;
+    width: calc(var(--margin) + 0.75rem);
+    border-bottom: 1px solid var(--rule);
+    background: var(--ruled);
+  }
+
+  .month td:last-child::after {
+    right: auto;
+    left: 100%;
+    width: var(--side);
+  }
+
+  .month time {
+    margin: 1px;
+    height: 1rem;
+  }
+
+  .month [data-outside]:not([aria-current]) time {
+    color: color-mix(in srgb, var(--color-muted) 55%, transparent);
+  }
+
+  /* Out of the flow, so a long note never makes its week taller. */
+  .month .notes {
+    position: absolute;
+    inset: 1.0625rem 0 auto;
+    z-index: 1;
+  }
+
+  .month .note {
+    margin-inline: auto;
+    width: max(5.375rem, 6.25cqw);
+    min-height: max(3.875rem, 4.7cqw);
+    --px: max(2px, 0.14cqw);
+    padding: calc(var(--px) * 2 + 0.0625rem) 0.1875rem calc(var(--px) * 3);
+    font-family: var(--font-geist);
+    line-height: 1.15;
+  }
+
+  .month .title {
+    font-size: max(1rem, 1.11cqw);
+    line-height: 1;
+  }
+
+  .month .title[data-long] {
+    font-size: max(0.75rem, 0.85cqw);
+    letter-spacing: -0.02em;
+  }
+
+  .month .details {
+    display: block;
+    font-size: max(0.6875rem, 0.76cqw);
+    letter-spacing: -0.03em;
+  }
+
+  .month .details p::after {
+    content: none;
+  }
+}

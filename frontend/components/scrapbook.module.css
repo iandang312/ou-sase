@@ -3,15 +3,15 @@
   overflow: clip;
 }
 
-/* Both drawn by scripts/generate-waves.mjs, three screens tall. */
+/* Both drawn by scripts/generate-waves.mjs. */
 .waves {
   position: absolute;
   inset: 0;
   background: url("../assets/waves-phone.svg") top / 100% auto no-repeat;
 }
 
-/* The photos take one screen. .below takes two, plus the `room` in that script. Keep
-   them in that proportion, so the background lines up. */
+/* Together these are as tall as the drawing, so the background lines up. If its
+   number of `rows` changes in that script, change the height of .below to match. */
 .spread,
 .below {
   margin-inline: auto;
@@ -22,7 +22,7 @@
 .below {
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 390 / 1690.5;
+  aspect-ratio: 390 / 698.5;
 }
 
 /* In the gap between the photos and the middle wave, and sized with them. Starts a
@@ -134,7 +134,7 @@
   }
 
   .below {
-    aspect-ratio: 1440 / 2040;
+    aspect-ratio: 1440 / 1000;
   }
 
   .about {

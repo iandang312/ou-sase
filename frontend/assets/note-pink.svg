@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6" height="9" shape-rendering="crispEdges">
+  <!-- A sticky note with a strip on top and a folded corner. One pixel in from the
+       left and below the strip, it stretches to the size of the note. -->
+  <path fill="#1b1a19" d="M0 0h6v6h-1v1h-1v1h-1v1h-3z"/>
+  <path fill="#ffc6d3" d="M1 1h4v3h-3v4h-1z"/>
+  <path fill="#f98fa9" d="M1 1h4v2h-4z"/>
+  <path fill="#fffbf8" d="M3 5h2v1h-1v1h-1z"/>
+</svg>

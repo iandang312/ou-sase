@@ -7,7 +7,7 @@ import { mainPolaroid, polaroids, type Polaroid } from "@/lib/scrapbook";
 import styles from "./scrapbook.module.css";
 
 /** Five overlapping polaroids and a ribbon with the name, then the mission statement
-    and where members have been placed, on a pixel art background that runs on below. */
+    and where members have been placed, on a pixel art background. */
 export function Scrapbook() {
   return (
     <section className={styles.section}>

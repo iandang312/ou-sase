@@ -35,11 +35,15 @@
   --text-label--line-height: 1.2;
 }
 
-/* Wider than the bar itself, so it stays even all the way to the sides. */
+/* Wider than the bars themselves, so they stay even all the way to the sides. */
 @theme {
   --shadow-nav:
     0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
     0 -12px 20px 20px
+      color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  --shadow-footer:
+    0 -1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
+    0 12px 20px 20px
       color-mix(in srgb, var(--color-foreground) 10%, transparent);
 }
 

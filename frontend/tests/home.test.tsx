@@ -14,9 +14,9 @@ describe("Home", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Society of Asian Scientists and Engineers",
     );
-    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
-      "@ the University of Oklahoma",
-    );
+    expect(
+      screen.getByRole("heading", { name: "@ the University of Oklahoma" }),
+    ).toBeInTheDocument();
   });
 
   it("states the mission", () => {
@@ -24,10 +24,17 @@ describe("Home", () => {
   });
 
   it("shows where members have been placed", () => {
-    const logos = within(screen.getByRole("list")).getAllByRole("img");
+    const logos = within(screen.getAllByRole("list")[0]).getAllByRole("img");
     expect(logos.map((logo) => logo.getAttribute("alt"))).toEqual(
       companies.slice(0, 5).map((company) => company.alt),
     );
+  });
+
+  it("invites people to the events on the calendar", () => {
+    expect(
+      screen.getByRole("heading", { name: /^Interested in joining\?/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
   it("has a navbar with the four placeholder buttons", () => {
@@ -37,6 +44,16 @@ describe("Home", () => {
       .getAllByRole("button")
       .map((b) => b.textContent);
     expect(buttons).toEqual(["About", "Members", "Sponsor", "Login"]);
+  });
+
+  it("has a footer with the logo and the social media links", () => {
+    const footer = within(screen.getByRole("contentinfo"));
+    expect(
+      footer.getByAltText("Society of Asian Scientists and Engineers"),
+    ).toBeInTheDocument();
+    expect(
+      footer.getByRole("navigation", { name: "Social media" }),
+    ).toHaveTextContent("DiscordInstagramLinkedIn");
   });
 
   it.each([mainPolaroid, ...polaroids])(

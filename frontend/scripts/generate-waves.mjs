@@ -1,14 +1,14 @@
-// Draws the pixel art waves and stars of the page background, assets/waves.svg and
-// assets/waves-phone.svg, and the film roll around the logos, assets/film-roll.svg.
-// Run from the frontend folder:
+// Draws the pixel art waves and stars of the page background, assets/waves*.svg, and
+// the film roll around the logos, assets/film-roll.svg. Run from the frontend folder:
 //   node scripts/generate-waves.mjs
 //
-// Everything is made of whole square cells on one grid, in flat colors. The drawing
-// is three screens tall: a wave behind the photos, with the same curve as the ribbon,
-// then one on each screen further down. Every other wave is mirrored and has its
-// colors in reverse, with violet on top. On each screen, keep the wave under 40% of
-// the height, at most 15 stars, and at least half of the background empty. Between
-// the photos and the second wave, keep it to 5 stars, clear of the text and logos.
+// Everything is made of whole square cells on one grid, in flat colors. The background
+// comes in two pictures, each for desktop and phones. The first has a wave behind the
+// photos, with the same curve as the ribbon, and one below the logos that is mirrored
+// and has its colors in reverse, with violet on top. The second has the wave below the
+// calendar. Keep each wave under 40% of a screen high, with at most 15 stars around it,
+// and at least half of the background empty. Between the photos and the second wave,
+// keep it to 5 stars, clear of the text and logos.
 import { readFileSync, writeFileSync } from "node:fs";
 
 // The main colors come from the site theme. Run this again after changing them
@@ -27,114 +27,124 @@ const starColors = [shades[1], theme("accent")];
 
 const paths = JSON.parse(readFileSync("lib/ribbon-paths.json", "utf8"));
 
-// To change this, also change the height of .below in scrapbook.module.css, and add
-// or remove stars.
-const screens = 3;
-
+// `rows` is the height of a picture, in cells. If it changes for the first one, so does
+// the height of .below in scrapbook.module.css. `waves` is how far down each wave is
+// moved from the ribbon. Stars are placed by their centers, in cells from the top left
+// of the page, and alternate between pink and violet in this order.
 const drawings = [
   {
-    file: "assets/waves.svg",
     ribbon: paths.desktop,
     cell: 10,
     columns: 360, // Extra columns on both sides are for ultrawide screens.
-    screen: 900, // Height of one screen.
-    // Extra rows below the photos, for the mission statement and the logos. If this
-    // changes, so does the height of .below in scrapbook.module.css.
-    room: 24,
     width: 1440,
     firstColumn: 108,
     // Where each shade starts, and the band ends, from the ribbon's center.
     starts: [228, 264, 300, 336, 373, 411],
     end: 449,
-    // Star centers, in cells from the left of a 1440-wide screen. They alternate
-    // between pink and violet in this order.
-    plusSigns: [
-      [5, 30],
-      [137, 27],
-      [14, 185],
-      [90, 191],
-      [133, 183],
-      [-30, 31],
-      [172, 187],
-      [26, 210],
-      [108, 214],
-      [67, 225],
-      [17, 273],
-      [83, 282],
-      [128, 276],
-      [-28, 216],
-      [173, 271],
-      // Around the mission statement and the logos.
-      [119, 99],
-      [13, 139],
-      [55, 142],
-    ],
-    squares: [
-      [13, 27],
-      [176, 17],
-      [142, 31],
-      [50, 197],
-      [112, 198],
-      [33, 189],
-      [-25, 194],
-      [136, 208],
-      [57, 207],
-      [104, 274],
-      [9, 227],
-      [62, 272],
-      [44, 286],
-      [-33, 279],
-      [168, 229],
-      // Around the mission statement and the logos.
-      [139, 90],
-      [28, 98],
+    pictures: [
+      {
+        file: "assets/waves.svg",
+        rows: 190,
+        waves: [0, 1140],
+        plusSigns: [
+          [5, 30],
+          [137, 27],
+          [14, 184],
+          [-30, 31],
+          [172, 186],
+          // Around the mission statement and the logos.
+          [119, 99],
+          [13, 139],
+          [55, 142],
+        ],
+        squares: [
+          [13, 27],
+          [176, 17],
+          [142, 31],
+          [-25, 187],
+          [131, 185],
+          // Around the mission statement and the logos.
+          [139, 90],
+          [28, 98],
+        ],
+      },
+      {
+        file: "assets/waves-events.svg",
+        rows: 118,
+        waves: [280],
+        plusSigns: [
+          [9, 18],
+          [133, 27],
+          [92, 54],
+          [-28, 40],
+          [17, 97],
+          [83, 106],
+          [128, 100],
+          [173, 95],
+        ],
+        squares: [
+          [13, 43],
+          [52, 53],
+          [137, 8],
+          [168, 45],
+          [104, 98],
+          [62, 96],
+          [44, 110],
+          [-33, 103],
+        ],
+      },
     ],
   },
   {
-    file: "assets/waves-phone.svg",
     ribbon: paths.phone,
     cell: 6.5,
     columns: 60,
-    screen: 790,
-    room: 17,
     width: 390,
     firstColumn: 0,
     starts: [249, 275, 301, 327, 353, 380],
     end: 407,
-    plusSigns: [
-      [9, 230],
-      [50, 238],
-      [13, 260],
-      [45, 267],
-      [28, 279],
-      [52, 291],
-      [11, 294],
-      [47, 349],
-      [14, 358],
-      [38, 370],
-      [33, 4],
-      // Around the mission statement and the logos.
-      [9, 105],
-      [12, 179],
-      [54, 181],
-    ],
-    squares: [
-      [57, 44],
-      [4, 2],
-      [56, 3],
-      [32, 227],
-      [42, 251],
-      [22, 245],
-      [31, 264],
-      [55, 277],
-      [40, 297],
-      [24, 291],
-      [27, 350],
-      [55, 362],
-      [7, 371],
-      // Around the mission statement and the logos.
-      [50, 104],
-      [27, 184],
+    pictures: [
+      {
+        file: "assets/waves-phone.svg",
+        rows: 229,
+        waves: [0, 900.5],
+        plusSigns: [
+          [33, 4],
+          // Around the mission statement and the logos.
+          [9, 105],
+          [12, 179],
+          [54, 181],
+          // Beside the events heading.
+          [5, 226],
+        ],
+        squares: [
+          [57, 44],
+          [4, 2],
+          [56, 3],
+          // Around the mission statement and the logos.
+          [50, 104],
+          [27, 184],
+          // Beside the events heading.
+          [54, 225],
+        ],
+      },
+      {
+        file: "assets/waves-events-phone.svg",
+        rows: 122,
+        waves: [0],
+        plusSigns: [
+          [47, 44],
+          [47, 89],
+          [14, 98],
+          [38, 110],
+        ],
+        squares: [
+          [14, 42],
+          [27, 90],
+          [55, 102],
+          [7, 111],
+        ],
+      },
     ],
   },
 ];
@@ -204,27 +214,27 @@ function drawStars({ firstColumn, plusSigns, squares }) {
   ];
 }
 
-for (const drawing of drawings) {
-  const { file, ribbon, cell, columns, screen, room, width } = drawing;
-  const rows = Math.round((screens * screen) / cell) + room;
+for (const { pictures, ...drawing } of drawings) {
+  const { ribbon, cell, columns, width, firstColumn } = drawing;
   const height = heightAlong(ribbon);
-  const shapes = [
-    ...drawStars(drawing),
-    ...Array.from({ length: screens }, (_, i) => {
-      const flip = i % 2 === 1;
-      const down = i * screen + (i > 0 ? room * cell : 0);
-      return drawWave(
-        (x) => height(flip ? width - x : x) + down,
-        drawing,
-        flip,
-      );
-    }).flat(),
-  ];
+  for (const { file, rows, waves, plusSigns, squares } of pictures) {
+    const shapes = [
+      ...drawStars({ firstColumn, plusSigns, squares }),
+      ...waves.flatMap((down, i) => {
+        const flip = i % 2 === 1;
+        return drawWave(
+          (x) => height(flip ? width - x : x) + down,
+          drawing,
+          flip,
+        );
+      }),
+    ];
 
-  writeFileSync(
-    file,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${columns * cell}" height="${rows * cell}" viewBox="0 0 ${columns} ${rows}" shape-rendering="crispEdges">${shapes.join("")}</svg>\n`,
-  );
+    writeFileSync(
+      file,
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${columns * cell}" height="${rows * cell}" viewBox="0 0 ${columns} ${rows}" shape-rendering="crispEdges">${shapes.join("")}</svg>\n`,
+    );
+  }
 }
 
 // The film roll around the logos, 226 by 46 cells: a canister, then wavy film with five

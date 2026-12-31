@@ -1,0 +1,53 @@
+/* The last wave, drawn by scripts/generate-waves.mjs. It hangs from the bottom of the
+   section, so the calendar can be any height. */
+.section {
+  background: url("../assets/waves-events-phone.svg") bottom / 100% auto
+    no-repeat;
+}
+
+/* As wide as the photos above, and everything inside is sized with it. */
+.content {
+  margin-inline: auto;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.heading {
+  margin-inline: 4cqw;
+  font-family: var(--font-instrument-serif);
+  font-size: 8cqw;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+/* Breaks only between the two sentences. */
+.heading span {
+  display: inline-block;
+}
+
+/* The space below is for the wave. */
+.calendar {
+  margin: 8cqw auto 142cqw;
+  width: max(64cqw, min(92cqw, 44rem));
+}
+
+@media (width >= 48rem) {
+  /* The drawing is 3600 wide, for a page of 1440. */
+  .section {
+    background: url("../assets/waves-events.svg") bottom /
+      calc(2.5 * min(100%, 160svh)) auto no-repeat;
+  }
+
+  .content {
+    width: min(100%, 160svh);
+  }
+
+  .heading {
+    font-size: 3.6cqw;
+  }
+
+  .calendar {
+    margin-block: 3.6cqw 50cqw;
+  }
+}
