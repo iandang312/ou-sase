@@ -60,7 +60,7 @@ function Card({
   return (
     <figure
       style={spot}
-      className={`${styles.polaroid} ${main ? styles.main : ""}`}
+      className={`polaroid ${styles.polaroid} ${main ? styles.main : ""}`}
     >
       <div className={styles.picture}>
         <Image

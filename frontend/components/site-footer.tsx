@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import logo from "@/assets/sase-logo.png";
+import { linkedinIcon } from "@/lib/pixel-icons";
 
 // Paste each link into its href. Until then, the icon shows but goes nowhere.
 const socials = [
@@ -19,8 +20,7 @@ const socials = [
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/in/ou-sase/",
-    size: [15, 15],
-    icon: "M1 0h13v1h1v13h-1v1h-13v-1h-1v-13h1zM2 3v2h2v-2zM2 6v7h2v-7zM6 6v7h2v-5h3v5h2v-6h-1v-1h-3v1h-1v-1z",
+    ...linkedinIcon,
   },
 ];
 
