@@ -23,7 +23,7 @@ function watchReducedMotion(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-/** A film roll with five frames that swap one logo at a time, left to right. The film
+/** A strip of film with five frames that swap one logo at a time, left to right. The film
     itself stays still. Needs at least 8 logos. */
 export function LogoGrid({ logos }: { logos: Logo[] }) {
   // Logos are numbered in an endless loop through the list. Five are
@@ -95,7 +95,7 @@ export function LogoGrid({ logos }: { logos: Logo[] }) {
   const numbers = Array.from({ length: frames + 2 }, (_, i) => step + i);
 
   return (
-    <div>
+    <div className={styles.film}>
       <ul className={styles.grid}>
         {Array.from({ length: frames }, (_, tile) => (
           <li key={tile} className={styles.tile}>

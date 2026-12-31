@@ -108,7 +108,7 @@
   background: var(--lavender);
 }
 
-/* Drawn in pixels, like the mascot and the film roll. */
+/* Drawn in pixels, like the mascot. */
 .note {
   --px: max(2.5px, 0.64cqw);
   padding: calc(var(--px) * 2 + 0.5cqw) 2.4cqw 1cqw;

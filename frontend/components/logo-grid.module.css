@@ -1,21 +1,48 @@
-/* The background is a pixel art film roll, 226 by 46 pixels, drawn by
-   scripts/generate-waves.mjs. The padding lines the tiles up with its five frames. */
+.film {
+  isolation: isolate; /* Keeps the shadows of the corners behind the film. */
+}
+
+/* The background is a strip of film, 1130 by 170, drawn by scripts/generate-waves.mjs.
+   The padding lines the tiles up with its five frames. */
 .grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: calc(100% * 5 / 226) calc(100% * 2 / 226) calc(100% * 5 / 226)
-    calc(100% * 24 / 226);
-  background: url("../assets/film-roll.svg") center / 100% 100% no-repeat;
+  margin-top: 4%;
+  padding: calc(100% * 17 / 1130) calc(100% * 3 / 1130);
+  background: url("../assets/film-strip.svg") center / 100% 100% no-repeat;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 24%, transparent),
+    0 1cqw 1.7cqw -0.8cqw
+      color-mix(in srgb, var(--color-foreground) 38%, transparent);
 }
 
+/* Extra shadow under both ends, as if the film curls up a little there. */
+.grid::before,
+.grid::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 2%;
+  left: 0.6%;
+  width: 20%;
+  height: 24%;
+  background: color-mix(in srgb, var(--color-foreground) 45%, transparent);
+  filter: blur(0.45cqw);
+  rotate: -2.5deg;
+}
+
+.grid::after {
+  right: 0.6%;
+  left: auto;
+  rotate: 2.5deg;
+}
+
+/* Taller than its frame, because the logos have empty space around them. */
 .tile {
   position: relative;
-  aspect-ratio: 40 / 36;
-  translate: 0 7.5%; /* The film is wavy, so frames are low and high in turn. */
-}
-
-.tile:nth-child(even) {
-  translate: 0 -7.5%;
+  aspect-ratio: 224.8 / 210;
+  margin-block: calc(-50% * (210 - 136) / 224.8);
 }
 
 .logo {
@@ -56,7 +83,7 @@
 .toggle {
   display: grid;
   place-items: center;
-  margin: 0 -0.7rem 0 auto; /* Lines the icon up with the edge of the logos. */
+  margin: 0.4rem -0.7rem 0 auto; /* Lines the icon up with the edge of the logos. */
   width: 2.25rem;
   height: 2.25rem;
   color: var(--color-muted);
