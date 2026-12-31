@@ -182,11 +182,7 @@ function Paper({
 }) {
   return (
     <div className={`${styles.paper} ${className}`}>
-      <div aria-hidden className={styles.sheet}>
-        <i />
-        <i />
-        <i />
-      </div>
+      <div className={styles.sheet} />
       {children}
     </div>
   );

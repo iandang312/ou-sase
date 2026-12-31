@@ -1,7 +1,10 @@
 /* Ruled paper, in the same off-white as the polaroids. */
 .paper {
-  --gap: max(1.25rem, 5.65cqw); /* From one ruled line to the next. */
+  --gap: max(1.25rem, 5.8cqw); /* From one ruled line to the next. */
   --margin: 24cqw; /* Left of the pink line. */
+  --pixels: url("../assets/paper-edge-phone.svg");
+  --big-pixels: calc(var(--gap) * 4 / 12); /* How wide they are. */
+  --all-pixels: calc(var(--gap) * 48 / 12);
   --rule: color-mix(in srgb, var(--color-accent) 22%, transparent);
   --ink: color-mix(in srgb, var(--color-foreground) 26%, transparent);
   --lavender: #d8cdff;
@@ -26,21 +29,13 @@
     color-mix(in srgb, var(--color-foreground) 30%, transparent);
 }
 
-/* The sheet itself, with its margin line and three punched holes. */
+/* The sheet itself. It starts after the biggest pixels, which make up its left edge. */
 .sheet {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 var(--big-pixels);
   z-index: -1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  padding-left: 2.4cqw;
-  border-radius: 2px;
+  border-radius: 0 2px 2px 0;
   background:
-    linear-gradient(
-        color-mix(in srgb, var(--color-primary) 55%, transparent) 0 0
-      )
-      var(--margin) 0 / 1.5px 100% no-repeat,
     url("../assets/paper-folds.svg") center / 100% 100% no-repeat,
     var(--color-surface);
   box-shadow:
@@ -48,14 +43,18 @@
     0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent);
 }
 
-.sheet i {
-  width: 4cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-background);
-  box-shadow:
-    inset 0 2px 2px color-mix(in srgb, var(--color-foreground) 22%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--color-foreground) 5%, transparent);
+/* The margin line, over a pixel art edge with three punched holes that fades into the
+   smooth paper. The edge is drawn by scripts/generate-paper-edge.mjs. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 calc(-1 * var(--big-pixels));
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--color-primary) 55%, transparent) 0 0
+      )
+      var(--margin) 0 / 1.5px 100% no-repeat,
+    var(--pixels) 0 0 / var(--all-pixels) 100% no-repeat;
 }
 
 .bar {
@@ -156,12 +155,14 @@
 /* One row for each day, with its name in the margin. Rows keep their height, and a note
    that is too tall sticks out of its row. */
 .week li {
+  --smooth: calc(100% - var(--gap) * 2.2); /* Right of the pixel lines. */
   display: grid;
   grid-template: 100% / var(--margin) 1fr;
   align-items: center;
   height: calc(var(--gap) * 3);
-  border-bottom: 1px solid var(--ink);
-  background: var(--ruled);
+  background:
+    linear-gradient(var(--ink) 0 0) right bottom / var(--smooth) 1px no-repeat,
+    var(--ruled) right / var(--smooth) 100% no-repeat;
 }
 
 .week .notes {
@@ -190,24 +191,19 @@
   }
 
   .month {
-    --gap: max(1.5625rem, 1.74cqw);
-    --margin: max(2.75rem, 4cqw);
-    --side: max(1rem, 1.7cqw); /* Right of the table. */
+    --gap: max(1.5625rem, 1.92cqw);
+    --margin: max(2.75rem, 4.4cqw);
+    --pixels: url("../assets/paper-edge.svg");
+    --big-pixels: calc(var(--gap) * 8 / 10);
+    --all-pixels: calc(var(--gap) * 36 / 10);
+    --side: max(1rem, 1.9cqw); /* Right of the table. */
     display: block;
-  }
-
-  .month .sheet {
-    padding-left: calc(var(--margin) / 2 - max(1rem, 1.4cqw) / 2);
-  }
-
-  .month .sheet i {
-    width: max(1rem, 1.4cqw);
   }
 
   .month .bar {
     height: calc(var(--gap) * 2.25);
     padding-inline: var(--margin) var(--side);
-    font-size: max(1.75rem, 2.3cqw);
+    font-size: max(1.75rem, 2.55cqw);
   }
 
   .month table {
@@ -234,7 +230,7 @@
     vertical-align: top;
   }
 
-  /* Carries the ruled lines on to both edges of the sheet. */
+  /* Carries the ruled lines on to the margin line and the right edge of the sheet. */
   .month td:first-child::before,
   .month td:last-child::after {
     content: "";
@@ -242,7 +238,7 @@
     inset-block: 0 -1px;
     right: 100%;
     z-index: -1;
-    width: calc(var(--margin) + 0.75rem);
+    width: 0.75rem;
     border-bottom: 1px solid var(--rule);
     background: var(--ruled);
   }
@@ -271,27 +267,27 @@
 
   .month .note {
     margin-inline: auto;
-    width: max(5.375rem, 6.25cqw);
-    min-height: max(3.875rem, 4.7cqw);
-    --px: max(2px, 0.14cqw);
+    width: max(5.375rem, 6.9cqw);
+    min-height: max(3.875rem, 5.2cqw);
+    --px: max(2px, 0.155cqw);
     padding: calc(var(--px) * 2 + 0.0625rem) 0.1875rem calc(var(--px) * 3);
     font-family: var(--font-geist);
     line-height: 1.15;
   }
 
   .month .title {
-    font-size: max(1rem, 1.11cqw);
+    font-size: max(1rem, 1.23cqw);
     line-height: 1;
   }
 
   .month .title[data-long] {
-    font-size: max(0.75rem, 0.85cqw);
+    font-size: max(0.75rem, 0.94cqw);
     letter-spacing: -0.02em;
   }
 
   .month .details {
     display: block;
-    font-size: max(0.6875rem, 0.76cqw);
+    font-size: max(0.6875rem, 0.84cqw);
     letter-spacing: -0.03em;
   }
 
