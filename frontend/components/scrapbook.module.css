@@ -44,7 +44,7 @@
   text-wrap: balance;
 }
 
-/* On phones, the film roll uses almost the full width of the screen. */
+/* On phones, the film uses almost the full width of the screen. */
 .placements > :last-child {
   margin-inline: -4cqw;
 }
@@ -74,7 +74,7 @@
   container-type: inline-size;
 }
 
-/* Even white border with a deep bottom edge. */
+/* Even white border with a deep bottom edge. The paper is `polaroid` in globals.css. */
 .polaroid {
   position: absolute;
   left: var(--phone-left);
@@ -84,13 +84,6 @@
   --edge: 2.2cqw;
   --strip: max(8cqw, 2rem); /* Room for two lines of notes. */
   padding: var(--edge) var(--edge) var(--strip);
-  border-radius: 3px;
-  background: var(--color-surface);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-foreground) 5%, transparent),
-    0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
-    0 16px 32px -14px
-      color-mix(in srgb, var(--color-foreground) 38%, transparent);
 }
 
 .main {
@@ -152,11 +145,9 @@
     text-align: center;
   }
 
-  /* Centers the film roll, which can be wider than the text. It is 226 pixels wide in
-     the drawing, 113 on each side. Each one is a whole number of pixels on screen, so
-     its lines all come out equally thick. */
+  /* Centers the film, which can be wider than the text. */
   .placements > :last-child {
-    margin-inline: calc(50% - 113 * round(0.3472cqw, 1px));
+    margin-inline: calc(50% - 39.25cqw);
   }
 
   .mascot {

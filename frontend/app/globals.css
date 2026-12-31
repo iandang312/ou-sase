@@ -89,3 +89,14 @@ body {
   border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
   background: var(--color-surface);
 }
+
+/* The paper of a polaroid. Whoever uses it sets the padding around the picture. */
+@utility polaroid {
+  border-radius: 3px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-foreground) 5%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
+    0 16px 32px -14px
+      color-mix(in srgb, var(--color-foreground) 38%, transparent);
+}
