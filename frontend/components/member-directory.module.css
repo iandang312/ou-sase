@@ -1,0 +1,236 @@
+/* The same drawing as the top of the home page, at the same size. */
+.directory {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: url("../assets/waves-phone.svg") top / 100% auto no-repeat;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 2.75rem 2rem;
+}
+
+.heading {
+  font-family: var(--font-instrument-serif);
+  font-size: 13vw;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 0.875rem;
+  margin-block: 1.5rem 1rem;
+  width: 100%;
+  max-width: 32rem;
+}
+
+/* Always the same width, whatever is picked. */
+.filter {
+  position: relative;
+}
+
+.filter select {
+  appearance: none;
+  padding: 0 2.25rem 0 0.875rem;
+  width: 100%;
+  height: 2.875rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.filter svg {
+  position: absolute;
+  top: calc(50% - 5px);
+  right: 0.875rem;
+  width: 18px;
+  height: 10px;
+  fill: var(--color-primary);
+  pointer-events: none;
+}
+
+.count {
+  font-family: var(--font-geist-mono);
+  font-size: var(--text-label);
+}
+
+/* Not a CSS grid, so that a row with only a few people is centered. */
+.grid {
+  --columns: 2;
+  --gap: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem var(--gap);
+  padding-bottom: 5rem;
+}
+
+.card {
+  --edge: 0.5rem;
+  padding: var(--edge) var(--edge) 0.75rem;
+  width: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--color-placeholder);
+}
+
+.picture svg {
+  width: 100%;
+  height: 100%;
+  fill: #ebc4b5;
+}
+
+.picture[data-color="1"] {
+  background: #ffc6d3;
+}
+
+.picture[data-color="1"] svg {
+  fill: #f79bb1;
+}
+
+.picture[data-color="2"] {
+  background: #d8cdff;
+}
+
+.picture[data-color="2"] svg {
+  fill: #b3a0ff;
+}
+
+/* On phones the major gets its own line, with the grade and the links below. */
+.notes {
+  display: grid;
+  grid-template:
+    "name name"
+    "major major"
+    "grade links" / 1fr auto;
+  padding-top: 0.625rem;
+  font-family: var(--font-geist-mono);
+  font-size: var(--text-label);
+  line-height: 1.35;
+}
+
+.name {
+  grid-area: name;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-instrument-serif);
+  font-size: 1.375rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.major {
+  grid-area: major;
+}
+
+.grade {
+  grid-area: grade;
+}
+
+/* Bigger to tap than they look. */
+.links {
+  grid-area: links;
+  display: flex;
+  place-self: end;
+  margin: -0.625rem;
+}
+
+.links a {
+  padding: 0.625rem;
+  transition: color 150ms;
+}
+
+.links a:hover {
+  color: var(--color-link);
+}
+
+.empty {
+  padding-top: 0.625rem;
+}
+
+.empty button {
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.empty button:hover {
+  color: var(--color-link);
+}
+
+@media (width >= 48rem) {
+  .directory {
+    background: none;
+  }
+
+  .top {
+    padding-block: 3.5rem 0.5rem;
+  }
+
+  .heading {
+    font-size: var(--text-headline);
+  }
+
+  .filters {
+    margin-top: 1.75rem;
+  }
+
+  /* Starts below the header, so that no star is ever behind it. The first 250 pixels of
+     the drawing are empty and left out, then come the stars, and the photos start right
+     below those. The drawing is 3600 wide, for a page of 1440. */
+  .photos {
+    --px: calc(min(100vw, 160svh) / 1440);
+    flex: 1;
+    padding-top: calc(76 * var(--px));
+    background: url("../assets/waves.svg") 50% calc(-250 * var(--px)) /
+      calc(3600 * var(--px)) auto no-repeat;
+  }
+
+  .grid {
+    --columns: 3;
+    --gap: 1.75rem;
+    row-gap: 2.25rem;
+    padding-bottom: 8rem;
+  }
+
+  .card {
+    --edge: 0.8125rem;
+    padding-bottom: 1.125rem;
+  }
+
+  .notes {
+    grid-template:
+      "name links"
+      "major grade" / 1fr auto;
+    column-gap: 0.75rem;
+    padding-top: 0.875rem;
+  }
+
+  .name {
+    margin-bottom: 0.375rem;
+    font-size: 1.625rem;
+  }
+
+  .grade {
+    text-align: right;
+  }
+
+  .links {
+    align-self: start;
+  }
+}
+
+@media (width >= 64rem) {
+  .grid {
+    --columns: 4;
+  }
+}
