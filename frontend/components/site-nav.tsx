@@ -1,9 +1,14 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import logo from "@/assets/sase-logo-header.png";
 
-// Placeholders: swap these buttons for <Link>s once the pages exist.
-const items = ["About", "Members", "Sponsor"];
+// Without an href, an item is a placeholder button. Add one once its page exists.
+const items = [
+  { label: "About" },
+  { label: "Members", href: "/members" },
+  { label: "Sponsor" },
+];
 
 /** A strip of polaroid card across the top of the screen. */
 export function SiteNav() {
@@ -18,23 +23,27 @@ export function SiteNav() {
         </div>
         <div className="flex gap-2.5 min-[390px]:gap-4 sm:gap-10">
           {items.map((item) => (
-            <NavButton key={item} label={item} />
+            <NavItem key={item.label} {...item} />
           ))}
         </div>
         <div className="flex justify-end">
-          <NavButton label="Login" />
+          <NavItem label="Login" />
         </div>
       </nav>
     </header>
   );
 }
 
-function NavButton({ label }: { label: string }) {
-  return (
-    <button
-      type="button"
-      className="cursor-pointer py-3 font-mono text-label whitespace-nowrap uppercase transition-colors hover:text-link"
-    >
+function NavItem({ label, href }: { label: string; href?: string }) {
+  const className =
+    "cursor-pointer py-3 font-mono text-label whitespace-nowrap uppercase transition-colors hover:text-link";
+
+  return href ? (
+    <Link href={href} className={className}>
+      {label}
+    </Link>
+  ) : (
+    <button type="button" className={className}>
       {label}
     </button>
   );
