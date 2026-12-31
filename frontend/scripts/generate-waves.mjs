@@ -1,8 +1,8 @@
 // Draws the pixel art waves and stars of the page background, assets/waves*.svg, and
-// the film roll around the logos, assets/film-roll.svg. Run from the frontend folder:
+// the film around the logos, assets/film-strip.svg. Run from the frontend folder:
 //   node scripts/generate-waves.mjs
 //
-// Everything is made of whole square cells on one grid, in flat colors. The background
+// The waves are made of whole square cells on one grid, in flat colors. The background
 // comes in two pictures, each for desktop and phones. The first has a wave behind the
 // photos, with the same curve as the ribbon, and one below the logos that is mirrored
 // and has its colors in reverse, with violet on top. The second has the wave below the
@@ -237,72 +237,41 @@ for (const { pictures, ...drawing } of drawings) {
   }
 }
 
-// The film roll around the logos, 226 by 46 cells: a canister, then wavy film with five
-// frames. On desktop its cells are half as big as the ones in the waves. If a size
-// changes here, also change logo-grid.module.css and .placements in
-// scrapbook.module.css.
-const letters = {
-  S: ["###", "#  ", "###", "  #", "###"],
-  A: [" # ", "# #", "###", "# #", "# #"],
-  E: ["###", "#  ", "## ", "#  ", "###"],
-};
+// The film around the logos: a straight strip of five frames, 1130 by 170. Its shadow
+// is in logo-grid.module.css. If a size changes here, change it there too.
+function drawFilm() {
+  const width = 1130;
+  const height = 170;
+  const frames = 5;
+  const strip = 17; // How thick the black is above and below the frames.
+  const line = 6; // Between two frames, and at both ends.
+  const hole = { width: 10, height: 7 };
 
-function drawFilmRoll() {
-  const box = (x, y, width, height) =>
-    `M${x} ${y}h${width}v${height}h-${width}z`;
+  const box = (x, y, w, h, corner) => {
+    const turn = (right, down) =>
+      `a${corner} ${corner} 0 0 1 ${right * corner} ${down * corner}`;
+    const [across, along] = [w - 2 * corner, h - 2 * corner];
+    return `M${+(x + corner).toFixed(2)} ${y}h${+across.toFixed(2)}${turn(1, 1)}v${along}${turn(-1, 1)}h${-across.toFixed(2)}${turn(-1, -1)}v${-along}${turn(1, -1)}z`;
+  };
 
-  const lines = [
-    // The canister: both ends of the spool, the caps, and the sides. The film comes
-    // out of the slot on the right.
-    ...[box(8, 0, 4, 1), box(7, 1, 1, 3), box(12, 1, 1, 3)],
-    ...[box(8, 45, 4, 1), box(7, 42, 1, 3), box(12, 42, 1, 3)],
-    ...[box(1, 4, 21, 1), box(0, 5, 1, 2), box(1, 7, 18, 1)],
-    ...[box(1, 41, 21, 1), box(0, 39, 1, 2), box(1, 38, 18, 1)],
-    ...[box(1, 8, 1, 30), box(19, 5, 1, 36), box(22, 5, 1, 36)],
-    box(2, 13, 17, 5), // A dark stripe, with a gray one below.
-  ];
-  const stripe = box(2, 18, 17, 5);
-
-  [..."SASE"].forEach((letter, i) =>
-    letters[letter].forEach((row, y) =>
-      [...row].forEach((cell, x) => {
-        if (cell === "#") lines.push(box(3 + i * 4 + x, 28 + y, 1, 1));
-      }),
-    ),
+  const every = (width - line) / frames; // From one frame to the next.
+  const pictures = Array.from({ length: frames }, (_, i) =>
+    box(line + i * every, strip, every - line, height - 2 * strip, 6),
   );
+  const holes = Array.from({ length: frames * 8 }, (_, i) => {
+    const x = line / 2 + ((i + 0.5) * every) / 8 - hole.width / 2;
+    const y = (strip - hole.height) / 2;
+    return [y, height - y - hole.height].map((down) =>
+      box(x, down, hole.width, hole.height, 2),
+    );
+  });
 
-  // How far the film is moved down at each column. Frames are 40 cells apart and sit
-  // in turn at the bottom and the top of a wave, so the logos in them stay level. The
-  // steps are all between holes, which are 8 cells apart, so no hole is cut in two.
-  const bend = (x) => {
-    const hole = Math.floor((x - 26) / 8);
-    const down = (n) => 3 * Math.cos(((n - 2) / 5) * Math.PI);
-    const between = Math.max(0, x - 29 - hole * 8) / 5;
-    return Math.round(down(hole) + (down(hole + 1) - down(hole)) * between);
-  };
-  const along = (start, end, row, height = 1) => {
-    for (let x = start; x < end; x++)
-      lines.push(box(x, row + bend(x), 1, height));
-  };
-
-  // The edges of the film, and the holes along them.
-  for (const row of [5, 40]) along(23, 225, row);
-  lines.push(box(225, 5 + bend(224), 1, 36));
-  for (let x = 26; x < 225; x += 8)
-    for (const row of [7, 36]) along(x, x + 4, row, 3);
-
-  // The frames, without their corner cells.
-  for (let left = 25; left < 225; left += 40) {
-    const right = left + 37;
-    for (const row of [11, 34]) along(left + 1, right, row);
-    lines.push(box(left, 12 + bend(left + 1), 1, 22));
-    lines.push(box(right, 12 + bend(right - 1), 1, 22));
-  }
-
-  return `<path fill="#1b1a19" d="${lines.join("")}"/><path fill="#b7b2ad" d="${stripe}"/>`;
+  // The holes are the page color, a little in shadow. Thin lighter lines along the
+  // edges make the film look like it has some thickness.
+  return `<path fill="#352d30" d="M0 0h${width}v${height}h-${width}z"/><path fill="#ecdcd5" d="${holes.flat().join("")}"/><path fill="#5f5256" d="M0 0h${width}v1h-${width}zM0 ${height - 1.5}h${width}v1.5h-${width}z"/><path fill="${theme("surface")}" d="${pictures.join("")}"/>`;
 }
 
 writeFileSync(
-  "assets/film-roll.svg",
-  `<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="230" viewBox="0 0 226 46" shape-rendering="crispEdges">${drawFilmRoll()}</svg>\n`,
+  "assets/film-strip.svg",
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="170" viewBox="0 0 1130 170">${drawFilm()}</svg>\n`,
 );
