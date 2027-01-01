@@ -18,7 +18,7 @@ const benefits = [
   },
   {
     title: "Direct Talent Access",
-    text: "Pipeline our members into your company's early career roles",
+    text: "Pipeline our members into your company's early career roles.",
   },
   {
     title: "Member Project Program",
