@@ -1,27 +1,14 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { usePlayback } from "@/lib/use-playback";
 import styles from "./logo-grid.module.css";
 
 export type Logo = { src: StaticImageData; alt: string };
 
 const frames = 5; // As many as in the drawing of the film.
 const swapEvery = 1400; // Milliseconds. The fade itself is in the CSS.
-
-const reducedMotion = "(prefers-reduced-motion: reduce)";
-
-function watchReducedMotion(onChange: () => void) {
-  const query = matchMedia(reducedMotion);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
 
 /** A strip of film with five frames that swap one logo at a time, left to right. The film
     itself stays still. Needs at least 8 logos. */
@@ -33,13 +20,7 @@ export function LogoGrid({ logos }: { logos: Logo[] }) {
   const [fading, setFading] = useState(false);
   const loaded = useRef(new Set<number>());
 
-  const startsPaused = useSyncExternalStore(
-    watchReducedMotion,
-    () => matchMedia(reducedMotion).matches,
-    () => false,
-  );
-  const [choice, setChoice] = useState<"play" | "pause">();
-  const playing = choice ? choice === "play" : !startsPaused;
+  const { playing, toggle } = usePlayback();
 
   // If the next logo is still loading, wait for the next beat.
   const swap = useEffectEvent(() => {
@@ -108,7 +89,7 @@ export function LogoGrid({ logos }: { logos: Logo[] }) {
       <button
         type="button"
         aria-label={playing ? "Pause logos" : "Play logos"}
-        onClick={() => setChoice(playing ? "pause" : "play")}
+        onClick={toggle}
         className={styles.toggle}
       >
         <svg aria-hidden viewBox="0 0 8 8" shapeRendering="crispEdges">
