@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Site palette. Change the colors here and nowhere else. */
+@theme {
+  --color-background: #fff1ea;
+  --color-surface: #fffbf8;
+  --color-primary: #e23e68;
+  --color-on-primary: #fffbf8;
+  /* A deeper primary, for small text and behind small text. */
+  --color-link: #c92a54;
+  --color-accent: #7c5cff;
+  --color-foreground: #2b1420;
+  --color-muted: #6f5561;
+  --color-placeholder: #f6ddd3;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Type scale: text-headline with font-serif, text-body, and text-label with
+   font-mono. */
+@theme static {
+  --text-headline: clamp(4.5rem, 6vw, 6rem);
+  --text-headline--line-height: 1;
+  --text-headline--letter-spacing: -0.02em;
+  --text-headline--font-weight: 400;
+
+  --text-body: clamp(1rem, 1.25vw, 1.125rem);
+  --text-body--line-height: 1.6;
+
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.2;
+}
+
+/* Wider than the bars themselves, so they stay even all the way to the sides. */
+@theme {
+  --shadow-nav:
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
+    0 -12px 20px 20px
+      color-mix(in srgb, var(--color-foreground) 10%, transparent);
+  --shadow-footer:
+    0 -1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
+    0 12px 20px 20px
+      color-mix(in srgb, var(--color-foreground) 10%, transparent);
+}
+
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  /* The fonts have no bold, so never let the browser fake one. */
+  font-synthesis: none;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* Shared left and right edges for the navbar and every section. */
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 90rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
+  }
+}
+
+/* White panel that sits on the page background. */
+@utility card {
+  border-radius: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent);
+  background: var(--color-surface);
 }

@@ -1,7 +1,17 @@
+import { Events } from "@/components/events";
+import { Scrapbook } from "@/components/scrapbook";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteNav } from "@/components/site-nav";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-1 flex-col items-center justify-center">
-      <h1 className="text-4xl font-semibold">OU SASE</h1>
-    </main>
+    <>
+      <SiteNav />
+      <main className="flex-1">
+        <Scrapbook />
+        <Events />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

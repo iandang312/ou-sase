@@ -1,0 +1,188 @@
+.section {
+  position: relative;
+  overflow: clip;
+}
+
+/* Both drawn by scripts/generate-waves.mjs. */
+.waves {
+  position: absolute;
+  inset: 0;
+  background: url("../assets/waves-phone.svg") top / 100% auto no-repeat;
+}
+
+/* Together these are as tall as the drawing, so the background lines up. If its
+   number of `rows` changes in that script, change the height of .below to match. */
+.spread,
+.below {
+  margin-inline: auto;
+  width: 100%;
+  aspect-ratio: 390 / 790;
+}
+
+.below {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 390 / 698.5;
+}
+
+/* In the gap between the photos and the middle wave, and sized with them. Starts a
+   little above .below, right under the photos. */
+.about {
+  position: absolute;
+  top: -12cqw;
+  inset-inline: 7cqw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13cqw;
+  font-family: var(--font-instrument-serif);
+  letter-spacing: -0.01em;
+}
+
+.mission {
+  font-size: 8.4cqw;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+/* On phones, the film roll uses almost the full width of the screen. */
+.placements > :last-child {
+  margin-inline: -4cqw;
+}
+
+.placed {
+  margin-bottom: 0.9em;
+  font-size: 5cqw;
+  line-height: 1.15;
+}
+
+/* Stands on the crest of the middle wave. `left` and `top` are where his feet go, so
+   update them if that wave moves. The picture is 114 by 109 pixels. */
+.mascot {
+  position: absolute;
+  left: 70.5%;
+  top: 110.8cqw;
+  width: 76px;
+  aspect-ratio: 114 / 109;
+  translate: -70% -98%;
+  background: url("../assets/mascot.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Polaroids are placed in percentages, so the group scales together. */
+.spread {
+  position: relative;
+  container-type: inline-size;
+}
+
+/* Even white border with a deep bottom edge. */
+.polaroid {
+  position: absolute;
+  left: var(--phone-left);
+  top: var(--phone-top);
+  width: var(--phone-width);
+  rotate: var(--phone-tilt);
+  --edge: 2.2cqw;
+  --strip: max(8cqw, 2rem); /* Room for two lines of notes. */
+  padding: var(--edge) var(--edge) var(--strip);
+  border-radius: 3px;
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-foreground) 5%, transparent),
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 16%, transparent),
+    0 16px 32px -14px
+      color-mix(in srgb, var(--color-foreground) 38%, transparent);
+}
+
+.main {
+  z-index: 20;
+  --strip: 10cqw;
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 3 / 2;
+}
+
+/* In the white strip, in line with both edges of the picture. On small cards the
+   two notes stack when they do not fit side by side. */
+.notes {
+  position: absolute;
+  inset-inline: var(--edge);
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: space-between;
+  column-gap: 0.75em;
+  white-space: nowrap;
+  height: var(--strip);
+  font-family: var(--font-geist-mono);
+  font-size: var(--text-label);
+  line-height: 1.15;
+}
+
+@media (width >= 48rem) {
+  /* Sized by height and centered, so wider screens show more of the wave. */
+  .waves {
+    background: url("../assets/waves.svg") center / auto 100% no-repeat;
+  }
+
+  .spread,
+  .below {
+    width: min(100%, 160svh);
+    aspect-ratio: 8 / 5;
+  }
+
+  .below {
+    aspect-ratio: 1440 / 1000;
+  }
+
+  .about {
+    top: -5.6cqw;
+    gap: 3.9cqw;
+  }
+
+  .mission {
+    font-size: 3.6cqw;
+  }
+
+  .placed {
+    margin-bottom: 0.6em;
+    font-size: max(2.3cqw, 0.95rem);
+    text-align: center;
+  }
+
+  /* Centers the film roll, which can be wider than the text. It is 226 pixels wide in
+     the drawing, 113 on each side. Each one is a whole number of pixels on screen, so
+     its lines all come out equally thick. */
+  .placements > :last-child {
+    margin-inline: calc(50% - 113 * round(0.3472cqw, 1px));
+  }
+
+  .mascot {
+    left: 70.1%;
+    top: 39.6cqw;
+    width: min(76px, 10cqw);
+  }
+
+  .polaroid {
+    left: var(--left);
+    top: var(--top);
+    width: var(--width);
+    rotate: var(--tilt);
+    --edge: 0.9cqw;
+    --strip: max(3.2cqw, 2rem);
+  }
+
+  .main {
+    --edge: 1.1cqw;
+    --strip: 4.4cqw;
+  }
+}
+
+/* Full size only when there is room between him and the logos. */
+@container (width >= 72rem) {
+  .mascot {
+    width: 114px;
+  }
+}

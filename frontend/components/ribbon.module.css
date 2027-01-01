@@ -1,0 +1,25 @@
+/* Sits on top of the polaroids and drapes over their top edges, clear of everyone's
+   faces. */
+.ribbon {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.desktop {
+  display: none;
+}
+
+@media (width >= 48rem) {
+  .desktop {
+    display: block;
+  }
+
+  .phone {
+    display: none;
+  }
+}
