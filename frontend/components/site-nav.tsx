@@ -1,22 +1,37 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
 
 import logo from "@/assets/sase-logo-header.png";
 
 // Placeholders: swap these buttons for <Link>s once the pages exist.
-const items = ["About", "Members", "Sponsor"];
+const items = ["Sponsor", "Exec", "Members", "Jobs"];
 
-/** A strip of polaroid card across the top of the screen. */
+/** A strip of polaroid card across the top of the screen. On phones, the page links
+    get a second row. */
 export function SiteNav() {
   return (
     <header className="sticky top-0 z-40 bg-surface shadow-nav">
       <nav
         aria-label="Main"
-        className="page-width flex h-14 items-center justify-between sm:grid sm:grid-cols-[1fr_auto_1fr]"
+        className="page-width flex flex-wrap items-center justify-between pt-1.5 sm:grid sm:h-14 sm:grid-cols-[1fr_auto_1fr] sm:pt-0"
       >
-        <div className="relative aspect-[2014/615] h-6 min-[390px]:h-8 sm:h-9">
-          <Image src={logo} alt="OU SASE" fill sizes="7.5rem" loading="eager" />
-        </div>
-        <div className="flex gap-2.5 min-[390px]:gap-4 sm:gap-10">
+        {/* Next.js keeps the scroll position here, since the navbar is always in view. */}
+        <Link
+          href="/"
+          onNavigate={() => window.scrollTo(0, 0)}
+          className="relative aspect-[2014/615] h-8 justify-self-start sm:h-9"
+        >
+          <Image
+            src={logo}
+            alt="OU SASE home"
+            fill
+            sizes="7.5rem"
+            loading="eager"
+          />
+        </Link>
+        <div className="order-last flex w-full justify-between sm:order-none sm:w-auto sm:gap-6 md:gap-10">
           {items.map((item) => (
             <NavButton key={item} label={item} />
           ))}
