@@ -5,8 +5,13 @@ import Link from "next/link";
 
 import logo from "@/assets/sase-logo-header.png";
 
-// Placeholders: swap these buttons for <Link>s once the pages exist.
-const items = ["Sponsor", "Exec", "Members", "Jobs"];
+// Without an href, an item is a placeholder button. Add one once its page exists.
+const items = [
+  { label: "Sponsor", href: "/sponsor" },
+  { label: "Exec" },
+  { label: "Members" },
+  { label: "Jobs" },
+];
 
 /** A strip of polaroid card across the top of the screen. On phones, the page links
     get a second row. */
@@ -33,23 +38,31 @@ export function SiteNav() {
         </Link>
         <div className="order-last flex w-full justify-between sm:order-none sm:w-auto sm:gap-6 md:gap-10">
           {items.map((item) => (
-            <NavButton key={item} label={item} />
+            <NavItem key={item.label} {...item} />
           ))}
         </div>
         <div className="flex justify-end">
-          <NavButton label="Login" />
+          <NavItem label="Login" />
         </div>
       </nav>
     </header>
   );
 }
 
-function NavButton({ label }: { label: string }) {
-  return (
-    <button
-      type="button"
-      className="cursor-pointer py-3 font-mono text-label whitespace-nowrap uppercase transition-colors hover:text-link"
+function NavItem({ label, href }: { label: string; href?: string }) {
+  const className =
+    "cursor-pointer py-3 font-mono text-label whitespace-nowrap uppercase transition-colors hover:text-link";
+
+  return href ? (
+    <Link
+      href={href}
+      onNavigate={() => window.scrollTo(0, 0)}
+      className={className}
     >
+      {label}
+    </Link>
+  ) : (
+    <button type="button" className={className}>
       {label}
     </button>
   );

@@ -1,0 +1,212 @@
+/* The same drawing as the top of the home page, at the same size. The page is at least
+   as tall as the drawing, and grows past it if the content is longer. */
+.main {
+  --px: calc(100vw / 390); /* One pixel of the drawing. */
+  flex: 1 0 auto;
+  min-height: calc(1488.5 * var(--px));
+  background: url("../../assets/waves-phone.svg") top / 100% auto no-repeat;
+}
+
+/* Its height puts the TV on the same grid as the waves. */
+.top {
+  padding-top: calc(48 * var(--px)); /* Below the stars. */
+  height: calc(169 * var(--px));
+  font-family: var(--font-instrument-serif);
+  text-align: center;
+}
+
+/* On phones, just small enough for one line. */
+.title {
+  font-size: calc(35 * var(--px));
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin-top: calc(9 * var(--px));
+  font-size: calc(20 * var(--px));
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Between the TV and the second wave. The top has a plain background, to cover the stars
+   that the text would touch on phones and tablets. */
+.interested {
+  margin-top: calc(24 * var(--px));
+  padding-inline: calc(26 * var(--px));
+  background: linear-gradient(var(--color-background) 0 0) top / 100%
+    calc(260 * var(--px)) no-repeat;
+  text-align: center;
+}
+
+.heading,
+.results,
+.intro,
+.benefitTitle {
+  font-family: var(--font-instrument-serif);
+  letter-spacing: -0.01em;
+}
+
+.heading {
+  font-size: calc(39 * var(--px));
+  line-height: 1;
+}
+
+.results {
+  margin-top: calc(8 * var(--px));
+  font-size: calc(21 * var(--px));
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.intro {
+  margin-block: calc(36 * var(--px)) calc(10 * var(--px));
+  font-size: calc(32 * var(--px));
+  line-height: 1.1;
+}
+
+.benefits {
+  display: grid;
+  gap: calc(10 * var(--px));
+  text-align: left;
+}
+
+.benefit {
+  --cell: round(
+    calc(6.5 * var(--px)),
+    0.5px
+  ); /* As big as the ones in the waves. */
+  position: relative;
+  padding-left: calc(5 * var(--cell));
+}
+
+/* A star like the ones in the background. */
+.benefit::before {
+  content: "";
+  position: absolute;
+  top: calc(5 * var(--px));
+  left: 0;
+  width: calc(3 * var(--cell));
+  aspect-ratio: 1;
+  background:
+    linear-gradient(var(--star) 0 0) center / 100% var(--cell) no-repeat,
+    linear-gradient(var(--star) 0 0) center / var(--cell) 100% no-repeat;
+}
+
+.benefit:nth-child(1) {
+  --star: #f79bb1;
+}
+
+.benefit:nth-child(2) {
+  --star: var(--color-primary);
+}
+
+.benefit:nth-child(3) {
+  --star: var(--color-accent);
+}
+
+.benefitTitle {
+  font-size: calc(26 * var(--px));
+  line-height: 1.1;
+}
+
+.benefitText {
+  margin-top: calc(3 * var(--px));
+  font-size: max(calc(15 * var(--px)), 0.875rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.packet {
+  margin-top: calc(14 * var(--px));
+}
+
+@media (width >= 48rem) {
+  /* The drawing is 3600 wide, for a page of 1440. */
+  .main {
+    --px: calc(min(100vw, 160svh) / 1440);
+    min-height: calc(1900 * var(--px));
+    /* A patch over the star that the link would touch, then the drawing. */
+    background:
+      linear-gradient(var(--color-background) 0 0) calc(50% - 165 * var(--px))
+        calc(1407 * var(--px)) / calc(34 * var(--px)) calc(34 * var(--px))
+        no-repeat,
+      url("../../assets/waves.svg") top / calc(2.5 * min(100%, 160svh)) auto
+        no-repeat;
+  }
+
+  .top {
+    padding-top: calc(30 * var(--px));
+    height: calc(160 * var(--px));
+  }
+
+  .title {
+    font-size: calc(72 * var(--px));
+  }
+
+  .subtitle {
+    margin-top: calc(6 * var(--px));
+    font-size: max(calc(28 * var(--px)), 1.0625rem);
+  }
+
+  .interested {
+    margin-top: calc(58 * var(--px));
+  }
+
+  .heading {
+    font-size: calc(76 * var(--px));
+  }
+
+  .results {
+    margin: calc(16 * var(--px)) auto 0;
+    max-width: 27.5em;
+    font-size: max(calc(30 * var(--px)), 1.0625rem);
+  }
+
+  .intro {
+    margin-block: calc(76 * var(--px)) calc(18 * var(--px));
+    font-size: calc(50 * var(--px));
+  }
+
+  .benefits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(50 * var(--px));
+    margin-inline: auto;
+    max-width: max(calc(1030 * var(--px)), 45rem);
+    text-align: center;
+  }
+
+  .benefit {
+    --cell: round(calc(10 * var(--px)), 1px);
+    padding-left: 0;
+  }
+
+  .benefit::before {
+    position: static;
+    display: block;
+    margin: 0 auto calc(10 * var(--px));
+  }
+
+  .benefitTitle {
+    font-size: max(calc(36 * var(--px)), 1.375rem);
+  }
+
+  .benefitText {
+    margin-top: calc(4 * var(--px));
+    font-size: max(calc(17 * var(--px)), 0.875rem);
+  }
+
+  .packet {
+    margin-top: calc(28 * var(--px));
+  }
+}
+
+@media (width >= 64rem) {
+  .interested {
+    background: none;
+  }
+
+  .intro {
+    margin-top: calc(88 * var(--px));
+  }
+}
