@@ -1,12 +1,8 @@
 "use client";
 
-import {
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { SaseEvent } from "@/lib/events";
+import { useToday } from "@/lib/use-today";
 import styles from "./events-calendar.module.css";
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -32,13 +28,6 @@ function format(date: string, options: Intl.DateTimeFormatOptions) {
   });
 }
 
-function getToday() {
-  const now = new Date();
-  return toDate(now.getFullYear(), now.getMonth(), now.getDate());
-}
-
-const neverChanges = () => () => {};
-
 type ViewProps = {
   today: string | null;
   notesOn: (date: string) => ReactNode;
@@ -47,9 +36,7 @@ type ViewProps = {
 /** Events as sticky notes on a sheet of ruled paper. Shows a month, or a week on
     phones, where the days of a month are too small for notes. */
 export function EventsCalendar({ events }: { events: SaseEvent[] }) {
-  // The page is built ahead of time, so the days stay blank until it opens in a
-  // browser, which knows today's date.
-  const today = useSyncExternalStore(neverChanges, getToday, () => null);
+  const today = useToday(); // The days stay blank until it is known.
 
   const inOrder = [...events].sort((a, b) => a.date.localeCompare(b.date));
   const next = inOrder.find((event) => today && event.date >= today);

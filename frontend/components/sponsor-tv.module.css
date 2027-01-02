@@ -1,0 +1,89 @@
+/* Sizes in cells come from scripts/generate-tv.mjs. Change them there too. */
+.tv {
+  /* As big as in the waves, but a whole or half number of pixels, so that all lines
+     come out equally thick. */
+  --cell: round(down, calc(6.5 * 100vw / 390), 0.5px);
+  --picture: url("../assets/tv-phone.svg");
+  --size: 1.25; /* Makes the logos bigger on phones. */
+  position: relative;
+  margin-inline: auto;
+  width: calc(56 * var(--cell));
+  height: calc(63 * var(--cell));
+}
+
+.set {
+  position: absolute;
+  inset: 0;
+  background: var(--picture) center / 100% 100% no-repeat;
+  filter: drop-shadow(
+    0 calc(1.5 * var(--cell)) calc(1.5 * var(--cell))
+      color-mix(in srgb, var(--color-foreground) 30%, transparent)
+  );
+}
+
+/* One cell smaller than the screen in the drawing on every side, clear of its edge. */
+.screen {
+  position: absolute;
+  top: calc(13 * var(--cell));
+  left: calc(5 * var(--cell));
+  display: flex;
+  flex-wrap: wrap;
+  place-content: space-evenly;
+  column-gap: 8%;
+  align-items: center;
+  width: calc(38 * var(--cell));
+  height: calc(42 * var(--cell));
+  overflow: clip;
+  container-type: size;
+}
+
+/* All logos cover about the same area, except that very wide ones are a bit smaller. If
+   they get bigger, they bump into each other more often. */
+.logo {
+  position: relative;
+  flex: none;
+  width: calc(var(--size) * min(12% * sqrt(var(--ratio)), 27%));
+  aspect-ratio: var(--ratio);
+  will-change: translate;
+}
+
+.button {
+  position: absolute;
+  top: calc(49 * var(--cell));
+  left: calc(47 * var(--cell));
+  width: calc(7 * var(--cell));
+  height: calc(7 * var(--cell));
+  color: var(--color-surface);
+  cursor: pointer;
+  transition: color 150ms;
+}
+
+.button:hover {
+  color: #ffc6d3;
+}
+
+.button:focus-visible {
+  outline-color: var(--color-surface);
+}
+
+@media (width >= 48rem) {
+  .tv {
+    --cell: round(down, calc(10 * min(100vw, 160svh) / 1440), 1px);
+    --picture: url("../assets/tv.svg");
+    --size: 1;
+    width: calc(80 * var(--cell));
+    height: calc(66 * var(--cell));
+  }
+
+  .screen {
+    top: calc(15 * var(--cell));
+    left: calc(6 * var(--cell));
+    width: calc(56 * var(--cell));
+    height: calc(42 * var(--cell));
+  }
+
+  .button {
+    top: calc(51 * var(--cell));
+    left: calc(68 * var(--cell));
+  }
+}

@@ -1,0 +1,364 @@
+/* The color of a tab, and of the folder while that tab is open. */
+.pink {
+  --color: #ffc6d3;
+  --edge: #f79bb1;
+}
+
+.lavender {
+  --color: #d8cdff;
+  --edge: #b3a0ff;
+}
+
+.peach {
+  --color: #f6d3c2;
+  --edge: #e5b39c;
+}
+
+.folder {
+  --step: 6px; /* The pixels that round off each corner, two to a side. */
+  --steps: calc(var(--step) * 2);
+  margin-inline: auto;
+  width: min(100% - 1.25rem, 72rem);
+  scroll-margin-top: 6.5rem; /* Below the navbar. */
+  filter: drop-shadow(
+      0 2px 1px color-mix(in srgb, var(--color-foreground) 15%, transparent)
+    )
+    drop-shadow(
+      0 12px 14px color-mix(in srgb, var(--color-foreground) 20%, transparent)
+    );
+}
+
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 2.875rem;
+}
+
+/* The ones at the back are a little shorter, with a shadow where they meet the folder. */
+.tab {
+  flex: 1;
+  height: 2.5rem;
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--color-foreground) 10%, transparent) 0 0
+      )
+      bottom / 100% var(--step) no-repeat,
+    var(--color);
+  clip-path: polygon(
+    0 100%,
+    0 var(--steps),
+    var(--step) var(--steps),
+    var(--step) var(--step),
+    var(--steps) var(--step),
+    var(--steps) 0,
+    calc(100% - var(--steps)) 0,
+    calc(100% - var(--steps)) var(--step),
+    calc(100% - var(--step)) var(--step),
+    calc(100% - var(--step)) var(--steps),
+    100% var(--steps),
+    100% 100%
+  );
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-link);
+}
+
+.tab[aria-selected="true"] {
+  height: 100%;
+  background: var(--color);
+  color: inherit;
+  font-size: 1rem;
+}
+
+/* Inside the tab, since its corners are cut off. */
+.tab:focus-visible {
+  outline-offset: -6px;
+}
+
+.count {
+  display: none;
+  margin-left: 0.3em;
+  font-family: var(--font-geist-mono);
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+/* Overlaps the tabs a little, so no gap shows below the open one. */
+.body {
+  --corner: 0px; /* The steps at the top right, where the last tab is on phones. */
+  margin-top: -1px;
+  padding: 0.625rem 0.625rem var(--step);
+  background:
+    linear-gradient(var(--edge) 0 0) bottom / 100% var(--step) no-repeat,
+    var(--color);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corner) * 2) 0,
+    calc(100% - var(--corner) * 2) var(--corner),
+    calc(100% - var(--corner)) var(--corner),
+    calc(100% - var(--corner)) calc(var(--corner) * 2),
+    100% calc(var(--corner) * 2),
+    100% calc(100% - var(--steps)),
+    calc(100% - var(--step)) calc(100% - var(--steps)),
+    calc(100% - var(--step)) calc(100% - var(--step)),
+    calc(100% - var(--steps)) calc(100% - var(--step)),
+    calc(100% - var(--steps)) 100%,
+    var(--steps) 100%,
+    var(--steps) calc(100% - var(--step)),
+    var(--step) calc(100% - var(--step)),
+    var(--step) calc(100% - var(--steps)),
+    0 calc(100% - var(--steps))
+  );
+}
+
+.sheet {
+  --line: color-mix(in srgb, var(--color-foreground) 9%, transparent);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px
+    color-mix(in srgb, var(--color-foreground) 20%, transparent);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.sheet table,
+.sheet tbody {
+  display: block;
+}
+
+/* The fields explain themselves on phones, so the headings are for screen readers. */
+.sheet thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* On phones, a job takes three lines: company and age, role, then location and link. */
+.sheet tbody tr {
+  display: grid;
+  grid-template:
+    "company age" auto
+    "role role" auto
+    "location apply" auto / 1fr auto;
+  align-items: baseline;
+  column-gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.sheet tbody tr + tr {
+  border-top: 1px solid var(--line);
+}
+
+.company {
+  grid-area: company;
+  font-size: 1.0625rem;
+}
+
+.role {
+  grid-area: role;
+}
+
+.location {
+  grid-area: location;
+  color: var(--color-muted);
+}
+
+.apply {
+  grid-area: apply;
+  text-align: right;
+}
+
+/* Easier to tap than the word alone. */
+.apply a {
+  position: relative;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.apply a::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+}
+
+.apply a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.age {
+  grid-area: age;
+  text-align: right;
+}
+
+.age [data-new] {
+  padding: 0.125rem 0.375rem;
+  background: color-mix(in srgb, var(--color) 65%, var(--color-surface));
+}
+
+.empty {
+  padding: 4rem 1rem;
+  text-align: center;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3rem;
+  padding-inline: 1rem 0.25rem;
+  font-family: var(--font-geist-mono);
+  font-size: 0.875rem;
+}
+
+.arrows {
+  display: flex;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  cursor: pointer;
+}
+
+.arrows button:hover {
+  color: var(--color-link);
+}
+
+.arrows button:disabled {
+  color: color-mix(in srgb, var(--color-foreground) 30%, transparent);
+  cursor: default;
+}
+
+.arrows button:focus-visible {
+  outline-offset: -4px;
+}
+
+.arrows button:last-child {
+  scale: -1 1;
+}
+
+.arrows svg {
+  width: 12px;
+  height: 21px;
+  fill: currentColor;
+}
+
+@media (width >= 40rem) {
+  .folder {
+    width: min(100% - 3rem, 72rem);
+    scroll-margin-top: 5rem;
+  }
+
+  .tabs {
+    gap: 6px;
+    height: 3.125rem;
+  }
+
+  .tab {
+    flex: none;
+    height: 2.625rem;
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .tab[aria-selected="true"] {
+    font-size: 1.1875rem;
+  }
+
+  .count {
+    display: inline;
+  }
+
+  .body {
+    --corner: var(--step);
+  }
+}
+
+/* Wide enough for a table. */
+@media (width >= 60rem) {
+  .body {
+    padding: 1rem 1rem var(--step);
+  }
+
+  /* As tall as a full page of jobs, so the folder keeps its height. */
+  .sheet {
+    --row: 2.8125rem;
+    min-height: calc(var(--row) * (var(--rows) + 1) + 0.75rem);
+    padding: 0.125rem 1.125rem 0.625rem;
+  }
+
+  .sheet table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .sheet thead {
+    position: static;
+    display: table-header-group;
+    clip-path: none;
+  }
+
+  .sheet tbody {
+    display: table-row-group;
+  }
+
+  .sheet tbody tr {
+    display: table-row;
+  }
+
+  .sheet th,
+  .sheet td {
+    height: var(--row);
+    padding: 0.25rem 0.75rem;
+    text-align: left;
+  }
+
+  .sheet th {
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .sheet td {
+    border-top: 1px solid var(--line);
+  }
+
+  .sheet th:nth-child(1) {
+    width: 11.75rem;
+  }
+
+  .sheet th:nth-child(3) {
+    width: 11rem;
+  }
+
+  .sheet th:nth-child(4) {
+    width: 7rem;
+  }
+
+  .sheet th:nth-child(5) {
+    width: 5rem;
+  }
+
+  .company {
+    font-size: inherit;
+  }
+
+  .location {
+    color: inherit;
+  }
+
+  /* Lines up with the other ages. */
+  .age [data-new] {
+    margin-left: -0.375rem;
+  }
+}
