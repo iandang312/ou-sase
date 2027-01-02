@@ -10,7 +10,7 @@ const items = [
   { label: "Sponsor", href: "/sponsor" },
   { label: "Exec" },
   { label: "Members" },
-  { label: "Jobs" },
+  { label: "Jobs", href: "/jobs" },
 ];
 
 /** A strip of polaroid card across the top of the screen. On phones, the page links

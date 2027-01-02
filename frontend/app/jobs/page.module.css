@@ -1,0 +1,38 @@
+/* The same drawing as the top of the home page, at the same size. On phones, the page is
+   at least as tall as the drawing. */
+.main {
+  --px: calc(100vw / 390); /* One pixel of the drawing. */
+  flex: 1 0 auto;
+  padding-bottom: 3rem;
+  min-height: calc(1488.5 * var(--px));
+  /* A patch over the star that the heading would touch, then the drawing. */
+  background:
+    linear-gradient(var(--color-background) 0 0) calc(207 * var(--px))
+      calc(19 * var(--px)) / calc(21 * var(--px)) calc(21 * var(--px)) no-repeat,
+    url("../../assets/waves-phone.svg") top / 100% auto no-repeat;
+}
+
+.heading {
+  padding-block: 1.75rem 2rem;
+  font-family: var(--font-instrument-serif);
+  font-size: clamp(2.75rem, 5.3vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+@media (width >= 48rem) {
+  /* The drawing is 3600 wide, for a page of 1440. The page ends below the jobs, before
+     the second wave, which would leave a long gap. */
+  .main {
+    --px: calc(min(100vw, 160svh) / 1440);
+    padding-bottom: 5rem;
+    min-height: 0;
+    background: url("../../assets/waves.svg") top / calc(3600 * var(--px)) auto
+      no-repeat;
+  }
+
+  .heading {
+    padding-bottom: 3rem;
+  }
+}

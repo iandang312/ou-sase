@@ -37,7 +37,7 @@ describe("Home", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
-  it("has a navbar with the logo linking home, the sponsor link and the placeholder buttons", () => {
+  it("has a navbar with the logo linking home, the page links and the placeholder buttons", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(
       within(nav).getByRole("link", { name: "OU SASE home" }),
@@ -46,10 +46,14 @@ describe("Home", () => {
       "href",
       "/sponsor",
     );
+    expect(within(nav).getByRole("link", { name: "Jobs" })).toHaveAttribute(
+      "href",
+      "/jobs",
+    );
     const buttons = within(nav)
       .getAllByRole("button")
       .map((b) => b.textContent);
-    expect(buttons).toEqual(["Exec", "Members", "Jobs", "Login"]);
+    expect(buttons).toEqual(["Exec", "Members", "Login"]);
   });
 
   it("has a footer with the logo, address, email and social media links", () => {
